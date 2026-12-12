@@ -6,6 +6,7 @@ using FleetManagement.Data;
 using FleetManagement.Data.Seed;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Endpoints;
+using FleetManagement.Fleet;
 using FleetManagement.Tenancy;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -108,6 +109,14 @@ builder.Services
         };
     });
 
+// The token's lifetime is judged against the same clock the token was issued against.
+// Without this the handler would read the system clock while the application reads the
+// injected one, and the two would disagree — a token issued against a pinned clock would
+// be refused for a lifetime that was never real.
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IClock>((options, clock) =>
+        options.TokenValidationParameters.LifetimeValidator = ClockLifetimeValidator.For(clock));
+
 builder.Services.AddAuthorization();
 
 builder.Services.AddProblemDetails();
@@ -172,6 +181,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
 app.MapSignInEndpoints();
 app.MapCompanyEndpoints();
 app.MapUserEndpoints();
+app.MapFleetEndpoints();
 
 // The document is written from the built application, so the routes above are the routes the
 // document describes. Nothing is seeded and no database is touched: the document is about the

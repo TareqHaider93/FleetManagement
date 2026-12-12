@@ -1,7 +1,10 @@
+using FleetManagement.Domain.Fleet;
+
 namespace FleetManagement.Data.Seed;
 
 /// <summary>
-/// The development seed: three client companies, four roles, and the users in them.
+/// The development seed: three client companies, four roles, the users in them, and a handful
+/// of trucks whose documents cover the three cases that matter.
 /// </summary>
 /// <remarks>
 /// The seed is idempotent — a row is inserted only when it is not already there, so a restart
@@ -32,8 +35,65 @@ public static class SeedData
         new("green.manager", 3, Auth.Roles.FleetManager, "en"),
         new("green.driver1", 3, Auth.Roles.Driver, "bn")
     ];
+
+    public static readonly TruckSeed[] Trucks =
+    [
+        // Every document valid. The truck can move.
+        new(1, 1, "DHA-11-ACME", "ঢাকা-১১-এসিএমই", "Hino 500"),
+        new(2, 1, "DHA-12-ACME", "ঢাকা-১২-এসিএমই", "Isuzu FVR"),
+        new(3, 1, "DHA-13-ACME", "ঢাকা-১৩-এসিএমই", "Freightliner M2"),
+        new(4, 2, "DHA-21-BLUE", "ঢাকা-২১-ব্লু", "Hino 700"),
+        new(5, 3, "DHA-31-GREEN", "ঢাকা-৩১-গ্রিন", "Tata 1613")
+    ];
+
+    /// <summary>
+    /// The documents of the seeded trucks. The offsets are relative to the seeded day, so the
+    /// three cases — valid, expiring and expired — stay true however long after the seed the
+    /// database is read.
+    /// </summary>
+    public static readonly TruckDocumentSeed[] TruckDocuments =
+    [
+        // Truck 1 — every document valid.
+        new(1, DocumentType.Licence, "DL-2026-0001", 400, "Dhaka Metropolitan Police"),
+        new(1, DocumentType.Registration, "REG-2026-0001", 400, "BRTA"),
+        new(1, DocumentType.Insurance, "INS-2026-0001", 400, "Sadabil Insurance"),
+
+        // Truck 2 — the licence expires today. Still valid for the whole of that day.
+        new(2, DocumentType.Licence, "DL-2026-0002", 0, "Dhaka Metropolitan Police"),
+        new(2, DocumentType.Registration, "REG-2026-0002", 400, "BRTA"),
+        new(2, DocumentType.Insurance, "INS-2026-0002", 400, "Sadabil Insurance"),
+
+        // Truck 3 — the insurance expired yesterday, the licence is valid.
+        new(3, DocumentType.Licence, "DL-2026-0003", 400, "Dhaka Metropolitan Police"),
+        new(3, DocumentType.Registration, "REG-2026-0003", 400, "BRTA"),
+        new(3, DocumentType.Insurance, "INS-2025-0003", -1, "Sadabil Insurance"),
+
+        // Truck 4 — the insurance never expires.
+        new(4, DocumentType.Licence, "DL-2026-0004", 400, "Dhaka Metropolitan Police"),
+        new(4, DocumentType.Registration, "REG-2026-0004", 400, "BRTA"),
+        new(4, DocumentType.Insurance, "INS-2026-0004", null, "Sadabil Insurance"),
+
+        // Truck 5 — the licence and the insurance both expired.
+        new(5, DocumentType.Licence, "DL-2025-0005", -30, "Dhaka Metropolitan Police"),
+        new(5, DocumentType.Registration, "REG-2025-0005", 400, "BRTA"),
+        new(5, DocumentType.Insurance, "INS-2025-0005", -60, "Sadabil Insurance")
+    ];
 }
 
 public sealed record ClientCompanySeed(int Id, string Name, string NameBn);
 
 public sealed record UserSeed(string UserName, int ClientCompanyId, string Role, string Language);
+
+public sealed record TruckSeed(int Id, int ClientCompanyId, string PlateNumber, string PlateNumberBn, string Model);
+
+/// <summary>
+/// A seeded document. The expiry date is an offset in days from the seeded day, or null for a
+/// document that never expires.
+/// </summary>
+public sealed record TruckDocumentSeed(
+    int TruckId,
+    DocumentType DocumentType,
+    string Number,
+    int? ExpiryOffsetDays,
+    string IssuedBy);
+

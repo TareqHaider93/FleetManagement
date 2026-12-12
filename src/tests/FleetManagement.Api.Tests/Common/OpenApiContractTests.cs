@@ -50,7 +50,8 @@ public class OpenApiContractTests : IClassFixture<Infrastructure.ApiFactory>
             "/api/v1/auth/login",
             "/api/v1/companies/current",
             "/api/v1/users",
-            "/api/v1/users/{id}"
+            "/api/v1/users/{id}",
+            "/api/v1/trucks/{truckId}/documents"
         };
 
         document.Paths.Keys.Should().BeEquivalentTo(expectedRoutes);

@@ -1,4 +1,5 @@
 using FleetManagement.Auth;
+using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Tenancy;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +22,8 @@ public sealed class Seeder(
         await SeedCompaniesAsync(cancellationToken);
         await SeedRolesAsync(cancellationToken);
         await SeedUsersAsync(cancellationToken);
+        await SeedTrucksAsync(cancellationToken);
+        await SeedDocumentsAsync(cancellationToken);
     }
 
     private async Task SeedCompaniesAsync(CancellationToken cancellationToken)
@@ -103,16 +106,107 @@ public sealed class Seeder(
             logger.LogInformation("Seeded user {UserName}", seed.UserName);
         }
     }
+
+    private async Task SeedTrucksAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.Trucks)
+        {
+            var existing = await db.Trucks
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            db.Trucks.Add(new Truck
+            {
+                Id = seed.Id,
+                ClientCompanyId = seed.ClientCompanyId,
+                PlateNumber = seed.PlateNumber,
+                PlateNumberBn = seed.PlateNumberBn,
+                Model = seed.Model,
+                IsActive = true,
+                CreatedAtUtc = clock.UtcNow
+            });
+
+            logger.LogInformation("Seeded truck {TruckId}", seed.Id);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the truck documents. The expiry date is an offset in days from the seeded day, so
+    /// the three cases that matter — valid, expiring and expired — stay true however long
+    /// after the seed the database is read.
+    /// </summary>
+    /// <remarks>
+    /// The offset is resolved once, against the seeded day, and stored as an absolute date.
+    /// A later read therefore judges the stored date against that same day. The document
+    /// number and the issuing authority are never logged — only the truck it belongs to.
+    /// </remarks>
+    private async Task SeedDocumentsAsync(CancellationToken cancellationToken)
+    {
+        var seededDay = clock.DhakaToday;
+
+        foreach (var seed in SeedData.TruckDocuments)
+        {
+            var truck = await db.Trucks
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.TruckId, cancellationToken);
+
+            if (truck is null)
+            {
+                throw new InvalidOperationException(
+                    $"The document seed for truck {seed.TruckId} has no truck to attach to.");
+            }
+
+            var existing = await db.TruckDocuments
+                .FirstOrDefaultAsync(candidate => candidate.TruckId == seed.TruckId
+                    && candidate.DocumentType == seed.DocumentType
+                    && candidate.IsActive, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            db.TruckDocuments.Add(new TruckDocument
+            {
+                ClientCompanyId = truck.ClientCompanyId,
+                TruckId = truck.Id,
+                DocumentType = seed.DocumentType,
+                Number = seed.Number,
+                ExpiryDate = seed.ExpiryOffsetDays.HasValue
+                    ? seededDay.AddDays(seed.ExpiryOffsetDays.Value)
+                    : null,
+                IssuedBy = seed.IssuedBy,
+                IsActive = true,
+                CreatedAtUtc = clock.UtcNow
+            });
+
+            logger.LogInformation(
+                "Seeded a {DocumentType} document for truck {TruckId}",
+                seed.DocumentType,
+                seed.TruckId);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
 }
 
 /// <summary>The clock the seeder reads, so the seeded timestamps come from the injected clock.</summary>
 public interface IClockAdapter
 {
     DateTime UtcNow { get; }
+
+    DateOnly DhakaToday { get; }
 }
 
 /// <inheritdoc />
 public sealed class SystemClockAdapter(FleetManagement.Common.IClock clock) : IClockAdapter
 {
     public DateTime UtcNow => clock.UtcNow;
+
+    public DateOnly DhakaToday => clock.DhakaToday;
 }

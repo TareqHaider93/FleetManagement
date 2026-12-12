@@ -67,6 +67,99 @@ paths:
       responses:
         '200':
           description: OK
+  '/api/v1/trucks/{truckId}/documents':
+    get:
+      tags:
+        - Trucks
+      summary: 'A truck''s documents, each with its expiry status against the server''s Dhaka date.'
+      operationId: ListTruckDocuments
+      parameters:
+        - name: truckId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TruckDocumentsResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    post:
+      tags:
+        - Trucks
+      summary: 'Record a licence, a registration or an insurance against a truck.'
+      operationId: RecordTruckDocument
+      parameters:
+        - name: truckId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordDocumentRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TruckDocumentResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
   /api/v1/users:
     get:
       tags:
@@ -176,6 +269,49 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    DocumentType:
+      enum:
+        - 1
+        - 2
+        - 3
+      type: integer
+      format: int32
+    ExpiredDocumentResponse:
+      required:
+        - documentType
+        - expiryDate
+        - number
+      type: object
+      properties:
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        number:
+          type: string
+          nullable: true
+        expiryDate:
+          type: string
+          format: date
+      additionalProperties: false
+    RecordDocumentRequest:
+      required:
+        - documentType
+        - issuedBy
+        - number
+      type: object
+      properties:
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        number:
+          type: string
+          nullable: true
+        expiryDate:
+          type: string
+          format: date
+          nullable: true
+        issuedBy:
+          type: string
+          nullable: true
+      additionalProperties: false
     SignInRequest:
       type: object
       properties:
@@ -217,6 +353,65 @@ components:
           format: int32
         role:
           type: string
+          nullable: true
+      additionalProperties: false
+    TruckDocumentResponse:
+      required:
+        - documentType
+        - id
+        - isExpired
+        - isNonExpiring
+        - issuedBy
+        - number
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        number:
+          type: string
+          nullable: true
+        expiryDate:
+          type: string
+          format: date
+          nullable: true
+        isExpired:
+          type: boolean
+        isNonExpiring:
+          type: boolean
+        issuedBy:
+          type: string
+          nullable: true
+      additionalProperties: false
+    TruckDocumentsResponse:
+      required:
+        - documents
+        - expiredDocuments
+        - plateNumber
+        - todayInDhaka
+        - truckId
+      type: object
+      properties:
+        truckId:
+          type: integer
+          format: int32
+        plateNumber:
+          type: string
+          nullable: true
+        todayInDhaka:
+          type: string
+          format: date
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/TruckDocumentResponse'
+          nullable: true
+        expiredDocuments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpiredDocumentResponse'
           nullable: true
       additionalProperties: false
     UserListResponse:

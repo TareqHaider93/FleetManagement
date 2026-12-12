@@ -1,3 +1,4 @@
+using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Tenancy;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,10 @@ public class FleetDbContext(DbContextOptions<FleetDbContext> options)
     : IdentityDbContext<ApplicationUser, ApplicationRole, string>(options)
 {
     public DbSet<ClientCompany> ClientCompanies => Set<ClientCompany>();
+
+    public DbSet<Truck> Trucks => Set<Truck>();
+
+    public DbSet<TruckDocument> TruckDocuments => Set<TruckDocument>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

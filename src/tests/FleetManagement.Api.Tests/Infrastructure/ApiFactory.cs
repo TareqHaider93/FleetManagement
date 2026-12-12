@@ -1,5 +1,8 @@
 using Xunit;
+using FleetManagement.Common;
 using FleetManagement.Data;
+using FleetManagement.Data.Seed;
+using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Tenancy;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
@@ -21,6 +24,13 @@ public class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = $"fleet-tests-{Guid.NewGuid():N}";
 
+    /// <summary>
+    /// The clock the application under test reads. A test moves it to pin a moment, so a
+    /// midnight boundary is tested at a known instant rather than by mocking the system
+    /// time.
+    /// </summary>
+    public SettableClock Clock { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -31,6 +41,12 @@ public class ApiFactory : WebApplicationFactory<Program>
             // environment, so only the in-memory provider is ever added.
             services.AddDbContext<FleetDbContext>(options =>
                 options.UseInMemoryDatabase(_databaseName));
+
+            // The clock is replaced, so the endpoint judges expiry against the moment the
+            // test pinned rather than against the wall clock. The bearer token's lifetime is
+            // judged against the same clock.
+            services.RemoveAll<IClock>();
+            services.AddSingleton<IClock>(Clock);
 
             // The seeded roles and users are inserted by the fixture, not by the application's
             // startup seed, so each test controls exactly what is in the database.
@@ -76,6 +92,67 @@ public class ApiFactory : WebApplicationFactory<Program>
         });
 
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Creates a truck owned by a client company.
+    /// </summary>
+    public async Task<int> SeedTruckAsync(int id, int clientCompanyId, string plateNumber)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+        if (await db.Trucks.AnyAsync(truck => truck.Id == id))
+        {
+            return id;
+        }
+
+        db.Trucks.Add(new Truck
+        {
+            Id = id,
+            ClientCompanyId = clientCompanyId,
+            PlateNumber = plateNumber,
+            PlateNumberBn = plateNumber,
+            Model = "Hino 500",
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await db.SaveChangesAsync();
+
+        return id;
+    }
+
+    /// <summary>
+    /// Records an active document against a truck. The expiry date is a civil date, exactly
+    /// as it is stored.
+    /// </summary>
+    public async Task<int> SeedDocumentAsync(
+        int truckId,
+        int clientCompanyId,
+        DocumentType documentType,
+        DateOnly? expiryDate,
+        string number = "DOC-0001")
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+        var document = new TruckDocument
+        {
+            ClientCompanyId = clientCompanyId,
+            TruckId = truckId,
+            DocumentType = documentType,
+            Number = number,
+            ExpiryDate = expiryDate,
+            IssuedBy = "Test Authority",
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        db.TruckDocuments.Add(document);
+        await db.SaveChangesAsync();
+
+        return document.Id;
     }
 
     /// <summary>
