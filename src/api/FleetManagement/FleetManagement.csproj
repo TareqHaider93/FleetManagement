@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FleetManagement</RootNamespace>
+    <AssemblyName>FleetManagement</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 10.0.16 clears GHSA-47j5-f64q-w7xc; the module rules forbid a package
+         with a known high or critical vulnerability, and TreatWarningsAsErrors
+         turns the NuGet advisory into a build error so it cannot slip through. -->
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Transitive dependencies of the Identity and EF Core packages; pinned to the
+         patched releases so the advisory scan does not flag the resolved graph.
+         Pkcs 10.0.13 clears GHSA-846f-f764-76mx and GHSA-2fmv-rv2c-59x7;
+         Bcl.Cryptography 10.0.16 clears GHSA-jhxf-6qff-p2jg. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\" />
+  </ItemGroup>
+
+  <!--
+    The generated EF Core migrations and the design-time factory are excluded from the
+    coverage report. The migrations are machine-written from the model and are covered by the
+    migration running against a real database, not by a unit test; counting them would report
+    a number that says nothing about the hand-written code.
+  -->
+  <ItemGroup>
+    <Compile Update="Data\Migrations\**\*.cs">
+      <ExcludeFromCodeCoverage>true</ExcludeFromCodeCoverage>
+    </Compile>
+    <Compile Update="Data\FleetDbContextFactory.cs">
+      <ExcludeFromCodeCoverage>true</ExcludeFromCodeCoverage>
+    </Compile>
+  </ItemGroup>
+
+</Project>

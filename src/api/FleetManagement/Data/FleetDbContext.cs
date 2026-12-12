@@ -1,0 +1,21 @@
+using FleetManagement.Domain.Tenancy;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace FleetManagement.Data;
+
+/// <summary>
+/// The one context. The Identity tables and the fleet tables share it, so they share a
+/// migration history and a transaction.
+/// </summary>
+public class FleetDbContext(DbContextOptions<FleetDbContext> options)
+    : IdentityDbContext<ApplicationUser, ApplicationRole, string>(options)
+{
+    public DbSet<ClientCompany> ClientCompanies => Set<ClientCompany>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(FleetDbContext).Assembly);
+    }
+}
