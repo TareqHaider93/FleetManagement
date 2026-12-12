@@ -181,6 +181,46 @@ to the office; a driver handed both at once makes one.
 allowed to make it, but the truck's current state forbids it — `422` would blame the request and
 `403` would say the caller may not do this at all, and neither is true.
 
+### 4.7 How a letter template is rendered
+
+**Decision.** A template is **plain text** with `{{name}}` placeholders. The renderer is a
+literal scan for `{{name}}`: **no templating engine, no `string.Format`, no Razor, no regular
+expression, no expression parser**. The substitution is literal and **single-pass** — the value
+is written to the output and never rescanned.
+
+Two behaviours, and they are different:
+
+| Case | Result |
+|---|---|
+| A placeholder the letter knows, with no value | an **empty string** |
+| A placeholder the letter does not know | **left as written** |
+
+The caller supplies the set of known placeholder names separately from the values, which is
+what makes the two cases distinguishable.
+
+**Reason.** A template is *stored* text that later reaches a *renderer*, and that pair is where
+injection lives. The defence is therefore **structural**, not a blocklist: the rendering path
+contains no interpreter, so there is nothing for stored text to escape into. `{{7*7}}` renders
+as the literal characters `{{7*7}}` because the renderer has no arithmetic — not because a rule
+caught it. A blocklist cannot be complete, and a blocklist against a renderer with no
+interpreter is a defence against nothing while looking like a defence.
+
+The two placeholder behaviours come from two different failures. A **known** placeholder with
+no value is a bug in the dispatch, and "Dear ," is ugly but readable — "Dear {{DriverName}}"
+sends the bug to the driver. An **unknown** placeholder is a typo in the template, and leaving
+`{{DrivrName}}` visible is harmless while dropping it would hide the typo and throwing would
+lose the letter over one misspelt word.
+
+**Consequence.** The renderer is **pure**: it takes a template, a language, the known
+placeholder names and the values, and returns the rendered subject and body. It reads no clock,
+no database and no request context, so it takes no I/O and is testable with no fixture. The
+language is the **driver's**, never the caller's and never the request's.
+
+A template must have a subject and a body in **both** English and Bangla. A template with no
+text in a language at all is a mistake rather than a draft, and is refused with a `422` naming
+the field. A rule may only point at a template that renders in both languages — that rule is
+enforced where the rule is created.
+
 ## 5. Module-wide rules that apply here
 
 | Rule | Value |

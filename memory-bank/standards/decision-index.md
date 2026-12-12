@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-12-13T00:00:00Z
-total_decisions: 6
+total_decisions: 7
 ---
 
 # Decision Index
@@ -16,6 +16,19 @@ every slice is built.
 ---
 
 ## Decisions
+
+### ADR-0007: Template rendering without an interpreter
+- **Status**: accepted
+- **Date**: 2026-12-13
+- **Path**: `docs/adr/0007-template-rendering-without-an-interpreter.md`
+- **Summary**: A letter template is rendered by a literal scan for `{{name}}` — no templating
+  engine, no `string.Format`, no Razor, no regular expression, no expression parser. There is
+  no interpreter in the path, so there is nothing for stored text to escape into: `{{7*7}}`
+  renders as `{{7*7}}` because the renderer has no arithmetic, not because a blocklist caught
+  it. The caller supplies the known placeholder names separately from the values, so a known
+  name with no value renders as an empty string while an unknown name is left as written.
+- **Read when**: implementing or changing the renderer, adding a placeholder, or deciding
+  whether a template feature can be supported.
 
 ### ADR-0006: Idempotency by a unique index, with insert-then-catch
 - **Status**: accepted
