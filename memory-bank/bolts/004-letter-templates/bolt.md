@@ -11,8 +11,9 @@ stories:
 created: 2026-12-11T00:00:00Z
 started: 2026-12-13T00:00:00Z
 completed: null
-current_stage: model
-stages_completed: []
+current_stage: design
+stages_completed:
+  - model
 requires_bolts:
   - 001-access-and-tenancy
 enables_bolts:
@@ -55,7 +56,7 @@ substitution, and the proof that stored text is never executed — with a test f
 ## Stages
 
 - [x] **1. model**: Complete → ddd-01-domain-model.md
-- [ ] **2. design**: Pending → ddd-02-technical-design.md
+- [x] **2. design**: Complete → ddd-02-technical-design.md
 - [ ] **3. implement**: Pending → src/api/
 - [ ] **4. test**: Pending → ddd-03-test-report.md
 
