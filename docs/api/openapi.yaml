@@ -1,0 +1,268 @@
+# The committed OpenAPI document.
+#
+# It is generated from the running application by
+#   dotnet run --project src/api/FleetManagement -- openapi
+# Do not edit it by hand: a contract test fails the build when the generated document
+# and this file differ.
+openapi: 3.0.1
+info:
+  title: Fleet Management API
+  description: 'The HR module of Acme Logistics: fleet, trips and HR letters.'
+  version: v1
+paths:
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: 'Sign in with a user name and a password, and receive a token.'
+      operationId: SignIn
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignInRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  /api/v1/companies/current:
+    get:
+      tags:
+        - Companies
+      summary: The caller's own client company.
+      operationId: GetCurrentCompany
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientCompanyResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  /health:
+    get:
+      tags:
+        - Health
+      responses:
+        '200':
+          description: OK
+  /api/v1/users:
+    get:
+      tags:
+        - Users
+      summary: The users of the caller's own company.
+      operationId: ListUsers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  '/api/v1/users/{id}':
+    get:
+      tags:
+        - Users
+      summary: One user of the caller's own company. A driver may read only their own record.
+      operationId: GetUserById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+components:
+  schemas:
+    ApiError:
+      required:
+        - code
+        - field
+        - message
+      type: object
+      properties:
+        field:
+          type: string
+          nullable: true
+        code:
+          type: string
+          nullable: true
+        message:
+          type: string
+          nullable: true
+      additionalProperties: false
+    ApiErrorResponse:
+      required:
+        - errors
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiError'
+          nullable: true
+      additionalProperties: false
+    ClientCompanyResponse:
+      required:
+        - id
+        - name
+        - nameBn
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+          nullable: true
+        nameBn:
+          type: string
+          nullable: true
+      additionalProperties: false
+    SignInRequest:
+      type: object
+      properties:
+        userName:
+          type: string
+          nullable: true
+        password:
+          type: string
+          nullable: true
+      additionalProperties: false
+    SignInResponse:
+      required:
+        - clientCompanyId
+        - expiresAt
+        - expiresAtUtc
+        - role
+        - token
+        - tokenType
+        - userId
+      type: object
+      properties:
+        token:
+          type: string
+          nullable: true
+        tokenType:
+          type: string
+          nullable: true
+        expiresAtUtc:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        userId:
+          type: string
+          nullable: true
+        clientCompanyId:
+          type: integer
+          format: int32
+        role:
+          type: string
+          nullable: true
+      additionalProperties: false
+    UserListResponse:
+      required:
+        - items
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+          nullable: true
+      additionalProperties: false
+    UserResponse:
+      required:
+        - clientCompanyId
+        - id
+        - isActive
+        - language
+        - role
+        - userName
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        userName:
+          type: string
+          nullable: true
+        role:
+          type: string
+          nullable: true
+        clientCompanyId:
+          type: integer
+          format: int32
+        language:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+      additionalProperties: false
+  securitySchemes:
+    bearer:
+      type: http
+      description: Paste the token returned by POST /api/v1/auth/login.
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearer: [ ]

@@ -1,0 +1,26 @@
+# Version control and secrets — the image must hold no git history and no credentials.
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# AI tool folders — never belong in the image.
+.claude/
+.specsmd/
+memory-bank/
+skills-lock.json
+
+# Build output — the image builds from source, never copies a local build.
+**/bin/
+**/obj/
+**/TestResults/
+
+# Local tooling and docs that the runtime does not need.
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+graphify-out/
+docs/
+coverage/

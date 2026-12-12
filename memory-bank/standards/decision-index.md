@@ -1,0 +1,66 @@
+---
+last_updated: 2026-12-11T00:00:00Z
+total_decisions: 5
+---
+
+# Decision Index
+
+The architecture decisions taken before Construction began. Each has its own file in
+`docs/adr/` with the context, the alternatives that were rejected, and the consequences. New
+decisions taken during a Construction bolt are appended here, newest first.
+
+**For agents**: before implementing anything, scan the "Read when" fields for a decision that
+constrains your approach, and read the full ADR. The five below are the ones that shape how
+every slice is built.
+
+---
+
+## Decisions
+
+### ADR-0005: Tenant isolation by a `ClientCompanyId` column
+- **Status**: accepted
+- **Date**: 2026-12-11
+- **Path**: `docs/adr/0005-tenant-scoped-rows.md`
+- **Summary**: Every tenant-owned table carries a `ClientCompanyId`, and the scope is applied in
+  the data-access layer rather than per endpoint, so a forgotten filter becomes a type error
+  rather than a leak.
+- **Read when**: writing any query, repository method, endpoint that reads or writes records, or
+  test that involves two client companies.
+
+### ADR-0004: One API project, two test projects
+- **Status**: accepted
+- **Date**: 2026-12-11
+- **Path**: `docs/adr/0004-single-api-project.md`
+- **Summary**: A single deployable API project keeps a vertical slice a single focused change;
+  unit and API tests sit in their own projects, as the module rules require.
+- **Read when**: adding a file to the solution, deciding where a new test belongs, or splitting
+  a class across projects.
+
+### ADR-0003: ASP.NET Core Identity with JWT bearer tokens
+- **Status**: accepted
+- **Date**: 2026-12-11
+- **Path**: `docs/adr/0003-identity-and-jwt.md`
+- **Summary**: Identity handles password hashing and roles on the same EF Core model, and JWT
+  bearer suits the mobile surface, where a phone holds a token and attaches it per request.
+- **Read when**: adding an endpoint that needs authentication, adding a role, or changing how a
+  token is issued or validated.
+
+### ADR-0002: SQL Server with EF Core
+- **Status**: accepted
+- **Date**: 2026-12-11
+- **Path**: `docs/adr/0002-sql-server-with-ef-core.md`
+- **Summary**: The domain is relational, and SQL Server gives first-class date typing and
+  filtered unique indexes, which is how the idempotency key and the one-active-rule-per-trigger
+  rule are enforced by the database.
+- **Read when**: writing a migration, adding a unique constraint, storing a date or a
+  timestamp, or choosing how a rule is enforced.
+
+### ADR-0001: .NET 10 minimal API
+- **Status**: accepted
+- **Date**: 2026-12-11
+- **Path**: `docs/adr/0001-dotnet-minimal-api.md`
+- **Summary**: Minimal API maps endpoints to resources with the fewest layers and produces the
+  OpenAPI document directly through Swashbuckle, so the committed contract cannot drift from the
+  code.
+- **Read when**: adding an endpoint, changing the request or response shape, or regenerating
+  the OpenAPI document.

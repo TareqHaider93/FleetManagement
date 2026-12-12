@@ -1,0 +1,18 @@
+[core]
+project_name = "FleetManagement"
+# The module rules require the business documents to live in `aidlc-docs/`
+# with their starter names, because the checker reads them there (S2 :18).
+# So BMAD's output folder is that folder, not the default `_bmad-output/`.
+output_folder = "{project-root}/aidlc-docs"
+
+[modules.core-tools]
+design_system = ""
+
+[modules.creative]
+record_folder = "{project-root}/aidlc-docs"
+
+[modules.founder]
+record_folder = "{project-root}/aidlc-docs"
+
+[modules.method]
+repo_topology = "monorepo"

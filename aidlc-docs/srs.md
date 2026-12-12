@@ -1,0 +1,159 @@
+# Software Requirements Specification — Fleet and HR Letters
+
+BMAD agent: Winston, the System Architect
+
+## 1. Scope
+
+A REST API with a database and a versioned mobile API for drivers, for the HR module's project-3
+brief. No mobile app, GPS tracking, fuel, maintenance or bulk downloads.
+
+## 2. Chosen stack, and why
+
+> The module rules require the stack and the database rationale in the SRS. The full reasoning,
+> including what was rejected, is in `docs/adr/`.
+
+### 2.1 Back end — .NET 10 minimal API
+
+`dotnet` is one of the permitted stack names. A minimal API maps endpoints to resources with the
+fewest layers between a route and a handler, and produces the committed OpenAPI document directly
+through Swashbuckle. Model binding and validation give the typed error responses the module rules
+require — 422 naming the bad fields, 401, 403, 404, 409, never a stack trace. See
+`docs/adr/0001-dotnet-minimal-api.md`.
+
+### 2.2 Database — SQL Server with Entity Framework Core
+
+The module rules allow any database the stack supports well, provided the reason is written here.
+The domain is genuinely relational: a trip references a truck, a driver and a client company.
+SQL Server gives first-class `date` typing, so an expiry date stores as a civil date with no
+timezone ambiguity, and the database enforces what the domain requires — a unique constraint on the
+idempotency key, and a filtered unique index ensuring at most one active rule per client company
+and trigger type. EF Core supplies versioned migrations and seed data. See
+`docs/adr/0002-sql-server-with-ef-core.md`.
+
+### 2.3 Authentication — ASP.NET Core Identity with JWT bearer tokens
+
+The brief needs a versioned mobile API, and the mobile surface is a bearer-token surface: a phone
+holds a token and attaches it per request, rather than maintaining a cookie jar. Identity handles
+password hashing and roles on the same EF Core model; a single login endpoint issues a signed JWT
+carrying the user id, the client-company scope and the role. See
+`docs/adr/0003-identity-and-jwt.md`.
+
+### 2.4 Structure — one API project, two test projects
+
+One deployable unit keeps a vertical slice a single focused change. Unit tests and API tests sit
+in their own projects because the module rules require them in their own folders with their own
+configuration. See `docs/adr/0004-single-api-project.md`.
+
+### 2.5 Tenancy — `ClientCompanyId` column
+
+One database with a client-company foreign key on every tenant-owned table, scoped in the
+data-access layer rather than per endpoint. A separate database per company would triple the
+operational surface for a boundary the scoped data-access layer already enforces. See
+`docs/adr/0005-tenant-scoped-rows.md`.
+
+## 3. Functional requirements
+
+| ID | Requirement |
+|---|---|
+| FR1 | An expired licence, registration or insurance blocks assignment and trip start, judged in Dhaka time |
+| FR2 | Trips are created and started through the versioned mobile API; a retry never creates a second trip |
+| FR3 | Every record belongs to exactly one client company; no company sees another's |
+| FR4 | HR rules are stored as data and send a letter once per cool-down, in the driver's language, retried when mail fails |
+| FR5 | A dry run of any rule renders letters and sends nothing |
+| FR6 | Templates are plain text and are never executed |
+
+## 4. The four decisions the brief leaves open
+
+Each is stated here with the choice and the reason, as the module rules require.
+
+### 4.1 What "expires today" means
+
+**Decision.** A document is expired from the first instant of the day *after* its expiry date in
+Dhaka time (UTC+6). A document whose expiry date is today is valid for the whole of that day. The
+comparison is `expiry_date < today_in_dhaka`.
+
+**Reason.** Expiry dates are printed on licences and insurance policies and are read as "valid
+through the end of that date". Blocking a truck at 00:01 on the expiry date would stop a fleet
+that was fully compliant the previous minute, and an officer could not explain it. The same
+day-granularity matches the module rule that deadlines are judged in Dhaka time, so one rule — the
+Dhaka civil day — governs both fleet compliance and any other deadline in the project.
+
+**Consequence.** The expiry date is stored as a civil date, not a timestamp. The comparison uses
+the server's Dhaka date, never a client clock.
+
+### 4.2 How a rule is written, validated and kept from clashing
+
+**Decision.** A rule is a row of validated data, never code. It holds a machine key, a trigger
+type drawn from a fixed set, an optional threshold in days, a severity, a template reference, a
+cool-down, and a condition object whose keys are whitelisted and whose values are typed. No free
+form expression, no scripting, no evaluation of stored text.
+
+Validation on save rejects a rule whose trigger or template does not exist, whose threshold falls
+outside its permitted range, whose cool-down is negative, or whose template cannot render in both
+English and Bangla. A rule is edited as a **draft**; activation atomically retires the previous
+active rule of that type, and a database constraint guarantees at most one active rule per client
+company and trigger type.
+
+**Reason.** The brief requires rules HR can change without a release, so the rule must be data.
+The brief forbids templates running as code, which pushes the whole rule into a validated,
+whitelisted shape rather than an expression language. A uniqueness constraint is stronger than
+checking at runtime: it makes a double send structurally impossible rather than merely unlikely,
+and it settles the "kept from clashing with another" question without needing a conflict-resolution
+policy.
+
+### 4.3 Cool-down length, and what counts as the same letter
+
+**Decision.** The cool-down is **30 days** by default, overridable per rule. Two letters are the
+same letter when they share the same client company, driver, rule, template and language. The
+window runs from the last **successful** send, not the last attempt.
+
+**Reason.** Thirty days matches a warning letter's natural cadence — long enough for a driver to
+renew and for HR to stop chasing, short enough that a still-expired document is not left
+unremarked for a quarter. Keying on rule, template and language keeps a licence warning and an
+insurance warning independent, and keying on the *successful* send means a mail outage does not
+silently suppress the next letter for a month.
+
+### 4.4 How the mobile API is versioned
+
+**Decision.** The mobile surface is versioned by URL path: `/api/v1/mobile/v1/...`. The public REST
+surface carries `/api/v1`; the mobile contract carries `/mobile/v1`. The two versions move
+independently, so a change to the mobile contract never forces a version bump on the HR
+endpoints, or the reverse.
+
+**Reason.** The brief asks for a versioned mobile API and a phone client that must pin a contract.
+A path prefix is explicit in the URL a driver app is configured with, visible in the access log,
+cacheable, and needs no header negotiation that the phone's HTTP stack might not support. The
+`Accept`-header scheme was rejected for exactly that reason. Putting the mobile version in its own
+segment rather than reusing `/api/v1` is what makes the two surfaces independently versionable.
+
+## 5. Module-wide rules that apply here
+
+| Rule | Value |
+|---|---|
+| Working days | Friday and Saturday are the weekend |
+| Time zone for dates and deadlines | Asia/Dhaka (UTC+6); timestamps stored in UTC |
+| Visibility | A user sees only their own records, a manager only their team's; anyone else's answers 404 |
+| Languages | Names, letters and searches work in Bangla as well as English, from saving to printing |
+| Errors | 422 naming the bad fields; 401; 403; 404; 409; never a crash or a stack trace |
+
+## 6. Non-functional requirements
+
+See `aidlc-docs/prd.md` §Non-functional requirements.
+
+## 7. Data model
+
+The ERD is maintained at `aidlc-docs/inception/application-design/erd.md` as a Mermaid
+`erDiagram`. The classes, the state machines (trip, letter, rule) and the three key flows
+(sign-in and tenant scope, idempotent trip creation, letter dispatch with its cool-down) are in
+`aidlc-docs/inception/application-design/uml.md`.
+
+## 8. Traceability
+
+| Requirement | Story | Slice | Test |
+|---|---|---|---|
+| FR1 | US1 | V2, V3 | |
+| FR2 | US2 | V3 | |
+| FR3 | US3 | V1 | |
+| FR4 | US4, US6 | V5, V6 | |
+| FR5 | US5 | V7 | |
+| FR6 | US4 | V4 | |

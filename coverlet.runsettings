@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <!--
+    The coverage report counts the hand-written code. The EF Core migrations are generated
+    from the model and are covered by running them against a real database, not by a unit
+    test; counting them would report a number that says nothing about the code a reviewer
+    reads. The design-time factory only runs under `dotnet ef`.
+  -->
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <ExcludeByFile>**/Data/Migrations/**</ExcludeByFile>
+          <ExcludeByFile>**/FleetDbContextFactory.cs</ExcludeByFile>
+          <IncludeTestAssembly>false</IncludeTestAssembly>
+          <SkipAutoProps>true</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

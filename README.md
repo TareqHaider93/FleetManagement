@@ -1,0 +1,136 @@
+# FleetManagement
+
+ERP fleet management module backend for Acme Logistics — a multi-tenant service covering trucks,
+drivers, trips and HR warning letters. Acme Logistics operates 80 trucks and 110 drivers for three
+client companies from a single depot. Last month a truck left with an expired licence and expired
+insurance; the police stopped it and the client threatened to leave. This service makes that
+impossible by blocking an unsafe trip at the point of assignment, and it gives HR officers the
+ability to change when warning letters are sent without waiting for a deployment.
+
+The API is the product. There is no mobile app here — the driver-facing surface is a versioned
+mobile API, designed to be called once per screen, with errors a phone can display as they are.
+
+**Stack:** .NET 10 minimal API, Entity Framework Core, SQL Server, Docker.
+**Test:** xUnit, with a separate API test project using `WebApplicationFactory`.
+
+## Setup
+
+Docker is the only prerequisite, plus `make` for the commands below. The whole stack — API and
+database — runs in containers, so no .NET SDK is needed on the host.
+
+```bash
+git clone https://github.com/TareqHaider93/FleetManagement.git
+cd FleetManagement
+```
+
+The stack runs without any setup file — `docker-compose.yml` carries dev-only defaults for the
+database password and the token signing key. For anything you intend to keep, copy the example
+and change them:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and set `MSSQL_SA_PASSWORD` to a strong password (upper case, lower case, digit and
+symbol, 8 characters or more). Also set `Jwt__Key` to a random key of at least 32 bytes. `.env` is
+gitignored and must never be committed.
+
+Build the images and start the stack:
+
+```bash
+make install
+make up
+```
+
+The API listens on `http://localhost:8080`. Right now it serves one endpoint, `/health`, plus the
+Swagger UI — the domain endpoints arrive with the vertical slices, in the order set out in
+`PROJECT.md` §8.4 (V1 sign-in and tenant scoping first).
+
+To stop, use `make down` (keeps the database) or `make reset` (deletes it too).
+
+## Usage
+
+With the stack running, Swagger is at `http://localhost:8080/swagger`.
+
+```bash
+# Health check
+curl http://localhost:8080/health
+```
+
+The API contract the vertical slices build towards, as recorded in `PROJECT.md` §7.4 and the SRS:
+
+```bash
+# Sign in  (V1)
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"userName":"acme.hr","password":"<the seeded dev password>"}'
+
+# Use the token  (V1)
+curl http://localhost:8080/api/v1/users \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
+
+The driver-facing surface is versioned separately from the public REST API:
+
+```bash
+# Create a trip  (V3)
+curl -X POST http://localhost:8080/api/v1/mobile/v1/trips \
+  -H 'Authorization: Bearer eyJhbGciOi...' \
+  -H 'Idempotency-Key: <a uuid unique to this request>' \
+  -H 'Content-Type: application/json' \
+  -d '{"truckId":1,"driverId":1,"origin":"Depot","destination":"Gazipur"}'
+```
+
+Sending the same `Idempotency-Key` again returns the original trip rather than creating a second
+one — the uniqueness is enforced by the database.
+
+Dates and deadlines are judged in Dhaka time (UTC+6), and timestamps are stored in UTC. Expiry is
+inclusive of the expiry date: a document whose expiry date is today is valid for the whole of that
+day. Cross-tenant and cross-user access returns `404`, never `403`, so a response never reveals
+that another company's record exists.
+
+## Test
+
+The whole suite runs in a container, so it behaves identically on a fresh clone:
+
+```bash
+make test
+```
+
+That runs both test projects — `src/tests/FleetManagement.Tests` for the business rules away from
+the database and the network, and `src/tests/FleetManagement.Api.Tests` for each endpoint with good
+input and bad input, checking the status code and the body — and writes a coverage report into
+`coverage/`.
+
+Individual suites:
+
+```bash
+make test-unit
+make test-api
+make coverage
+```
+
+The linter is the compiler with warnings as errors:
+
+```bash
+make lint
+```
+
+`make` is the only host tool the commands above need beyond Docker. Where `make` is not
+installed, the equivalent is `docker compose run --rm test`.
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `src/api/FleetManagement/` | The API — `Auth/`, `Common/`, `Contracts/`, `Data/`, `Domain/`, `Endpoints/` and the domain folders `Tenancy/`, `Drivers/`, `Fleet/`, `Trips/`, `Letters/`, `Rules/` |
+| `src/tests/` | `FleetManagement.Tests` (unit) and `FleetManagement.Api.Tests` (API) |
+| `aidlc-docs/` | Business documents the checker reads — BRD, PRD, SRS, personas, epics, stories, QA checkpoints, and the Mermaid architecture, ERD and UML diagrams under `inception/application-design/` |
+| `_bmad/` | The BMAD agents and scripts the documents are produced with |
+| `memory-bank/` | The spec.md AI-DLC working tree — the standards, the project context, the story index, and later the intents, units and bolts |
+| `docs/adr/` | Architecture decision records, with the reasoning behind each choice |
+| `docs/raw/`, `docs/notes/` | The brief and module instructions, original and restated |
+| `tools/` | Generators that keep the documents in step — `make_stories.py` writes the story files |
+| `PROJECT.md` | Decisions, guardrails and the vertical slice plan |
+
+`memory-bank/` is generated from `aidlc-docs/` by the spec.md AI-DLC run — do not hand-edit it.
