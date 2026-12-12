@@ -4,6 +4,7 @@ using FleetManagement.Data;
 using FleetManagement.Data.Seed;
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
+using FleetManagement.Domain.Letters;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Domain.Trips;
 using FleetManagement.Trips;
@@ -319,6 +320,44 @@ public class ApiFactory : WebApplicationFactory<Program>
         await userManager.AddToRoleAsync(user, role);
 
         return user.Id;
+    }
+
+    /// <summary>
+    /// Creates a letter template owned by a client company. The text is stored exactly as it
+    /// is given — the point of the template is that nothing evaluates it.
+    /// </summary>
+    public async Task<int> SeedTemplateAsync(
+        int id,
+        int clientCompanyId,
+        string name,
+        string subjectEn = "Your licence expires on {{ExpiryDate}}",
+        string subjectBn = "লাইসেন্স {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে",
+        string bodyEn = "Dear {{DriverName}}, your licence {{DocumentNumber}} expires on {{ExpiryDate}}.",
+        string bodyBn = "প্রিয় {{DriverName}}, আপনার লাইসেন্স {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে।")
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+        if (await db.LetterTemplates.AnyAsync(template => template.Id == id))
+        {
+            return id;
+        }
+
+        db.LetterTemplates.Add(new LetterTemplate
+        {
+            Id = id,
+            ClientCompanyId = clientCompanyId,
+            Name = name,
+            SubjectEn = subjectEn,
+            SubjectBn = subjectBn,
+            BodyEn = bodyEn,
+            BodyBn = bodyBn,
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await db.SaveChangesAsync();
+
+        return id;
     }
 }
 

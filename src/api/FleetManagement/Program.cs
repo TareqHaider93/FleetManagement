@@ -7,6 +7,7 @@ using FleetManagement.Data.Seed;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Endpoints;
 using FleetManagement.Fleet;
+using FleetManagement.Letters;
 using FleetManagement.Tenancy;
 using FleetManagement.Trips;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -187,6 +188,7 @@ app.MapUserEndpoints();
 app.MapFleetEndpoints();
 app.MapTripEndpoints();
 app.MapMobileTripEndpoints();
+app.MapLetterTemplateEndpoints();
 
 // The document is written from the built application, so the routes above are the routes the
 // document describes. Nothing is seeded and no database is touched: the document is about the

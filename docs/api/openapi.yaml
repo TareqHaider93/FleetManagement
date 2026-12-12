@@ -92,6 +92,166 @@ paths:
       responses:
         '200':
           description: OK
+  /api/v1/letter-templates:
+    post:
+      tags:
+        - Letter templates
+      summary: Create a letter template in English and Bangla.
+      operationId: CreateLetterTemplate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterTemplateRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterTemplateResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    get:
+      tags:
+        - Letter templates
+      summary: The letter templates of the caller's own company.
+      operationId: ListLetterTemplates
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterTemplateListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  '/api/v1/letter-templates/{templateId}':
+    put:
+      tags:
+        - Letter templates
+      summary: Replace a letter template's text. The edit is saved in place; no release is needed.
+      operationId: UpdateLetterTemplate
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterTemplateRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterTemplateResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    get:
+      tags:
+        - Letter templates
+      summary: One letter template of the caller's own company.
+      operationId: GetLetterTemplate
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterTemplateResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
   /api/v1/mobile/v1/trips:
     post:
       tags:
@@ -516,6 +676,79 @@ components:
         expiryDate:
           type: string
           format: date
+      additionalProperties: false
+    LetterTemplateListResponse:
+      required:
+        - templates
+      type: object
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/LetterTemplateResponse'
+          nullable: true
+      additionalProperties: false
+    LetterTemplateRequest:
+      required:
+        - bodyBn
+        - bodyEn
+        - name
+        - subjectBn
+        - subjectEn
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        subjectEn:
+          type: string
+          nullable: true
+        subjectBn:
+          type: string
+          nullable: true
+        bodyEn:
+          type: string
+          nullable: true
+        bodyBn:
+          type: string
+          nullable: true
+      additionalProperties: false
+    LetterTemplateResponse:
+      required:
+        - bodyBn
+        - bodyEn
+        - createdAtUtc
+        - id
+        - name
+        - subjectBn
+        - subjectEn
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+          nullable: true
+        subjectEn:
+          type: string
+          nullable: true
+        subjectBn:
+          type: string
+          nullable: true
+        bodyEn:
+          type: string
+          nullable: true
+        bodyBn:
+          type: string
+          nullable: true
+        createdAtUtc:
+          type: string
+          format: date-time
+        updatedAtUtc:
+          type: string
+          format: date-time
+          nullable: true
       additionalProperties: false
     PreferredLanguage:
       enum:

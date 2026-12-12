@@ -1,5 +1,6 @@
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
+using FleetManagement.Domain.Letters;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Domain.Trips;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -23,6 +24,8 @@ public class FleetDbContext(DbContextOptions<FleetDbContext> options)
     public DbSet<Driver> Drivers => Set<Driver>();
 
     public DbSet<Trip> Trips => Set<Trip>();
+
+    public DbSet<LetterTemplate> LetterTemplates => Set<LetterTemplate>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

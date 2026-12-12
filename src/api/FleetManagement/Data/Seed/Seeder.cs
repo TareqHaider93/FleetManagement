@@ -1,6 +1,7 @@
 using FleetManagement.Auth;
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
+using FleetManagement.Domain.Letters;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Domain.Trips;
 using Microsoft.AspNetCore.Identity;
@@ -29,6 +30,7 @@ public sealed class Seeder(
         await SeedDriversAsync(cancellationToken);
         await LinkDriverUsersAsync(cancellationToken);
         await SeedTripsAsync(cancellationToken);
+        await SeedLetterTemplatesAsync(cancellationToken);
     }
 
     private async Task SeedCompaniesAsync(CancellationToken cancellationToken)
@@ -315,6 +317,42 @@ public sealed class Seeder(
             });
 
             logger.LogInformation("Seeded trip {TripId}", seed.Id);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the letter templates. The text is stored exactly as written — nothing evaluates
+    /// it on the way in.
+    /// </summary>
+    private async Task SeedLetterTemplatesAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.LetterTemplates)
+        {
+            var existing = await db.LetterTemplates
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            db.LetterTemplates.Add(new LetterTemplate
+            {
+                Id = seed.Id,
+                ClientCompanyId = seed.ClientCompanyId,
+                Name = seed.Name,
+                SubjectEn = seed.SubjectEn,
+                SubjectBn = seed.SubjectBn,
+                BodyEn = seed.BodyEn,
+                BodyBn = seed.BodyBn,
+                CreatedAtUtc = clock.UtcNow
+            });
+
+            // The template's text is not logged. A template body may name a position or a person
+            // by title, and the module rule says the logs carry no personal data.
+            logger.LogInformation("Seeded letter template {TemplateId}", seed.Id);
         }
 
         await db.SaveChangesAsync(cancellationToken);

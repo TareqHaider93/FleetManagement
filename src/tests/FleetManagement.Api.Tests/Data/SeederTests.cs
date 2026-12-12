@@ -123,9 +123,11 @@ public class SeederTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var drivers = await db.Drivers.CountAsync();
         var trips = await db.Trips.CountAsync();
+        var templates = await db.LetterTemplates.CountAsync();
 
         drivers.Should().Be(SeedData.Drivers.Length);
         trips.Should().Be(SeedData.Trips.Length);
+        templates.Should().Be(SeedData.LetterTemplates.Length);
     }
 
     // The seeded trucks belong to the companies the seed names.
@@ -316,5 +318,62 @@ public class SeederTests(ApiFactory factory) : IClassFixture<ApiFactory>
             trucks[trip.TruckId].Should().Be(trip.ClientCompanyId);
             drivers[trip.DriverId].Should().Be(trip.ClientCompanyId);
         }
+    }
+
+    // The seeded templates cover the letters the fleet needs, each in both languages.
+    [Fact]
+    public async Task the_seeded_templates_have_a_subject_and_a_body_in_both_languages()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var templates = await db.LetterTemplates.ToListAsync();
+
+        templates.Should().HaveCount(SeedData.LetterTemplates.Length);
+        templates.Should().OnlyContain(template => template.SubjectEn.Length > 0);
+        templates.Should().OnlyContain(template => template.SubjectBn.Length > 0);
+        templates.Should().OnlyContain(template => template.BodyEn.Length > 0);
+        templates.Should().OnlyContain(template => template.BodyBn.Length > 0);
+        templates.Should().OnlyContain(template => template.ClientCompanyId > 0);
+    }
+
+    // The seeded templates keep their placeholders. The renderer is what reads them, and it
+    // reads them by name.
+    [Fact]
+    public async Task the_seeded_templates_keep_their_placeholders()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var templates = await db.LetterTemplates.ToListAsync();
+
+        templates.Should().Contain(template => template.BodyEn.Contains("{{DriverName}}"));
+        templates.Should().Contain(template => template.BodyEn.Contains("{{ExpiryDate}}"));
+    }
+
+    // The seed carries the proof that stored text is never executed: one template's body
+    // reads like script, and it is stored as the literal text.
+    [Fact]
+    public async Task the_seeded_script_looking_template_is_stored_as_literal_text()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var template = await db.LetterTemplates
+            .SingleAsync(candidate => candidate.Name == "script_looks_alike_template");
+
+        template.BodyEn.Should().Contain("{{7*7}}");
+        template.BodyEn.Should().Contain("$(whoami)");
+        template.BodyEn.Should().Contain("<script>alert(1)</script>");
+        template.BodyEn.Should().Contain("{{DrivrName}}");
     }
 }

@@ -107,6 +107,125 @@ public static class SeedData
         // is refused, and the refusal names the insurance.
         new(3, 1, 3, 3, "seed-trip-expired-1", TripStatus.Assigned, "Depot", "Khulna", null)
     ];
+
+    /// <summary>
+    /// The seeded letter templates. Each has English and Bangla text and real placeholders.
+    /// </summary>
+    /// <remarks>
+    /// The fourth one is the one that matters. Its body reads like script, so the property that
+    /// stored text is never executed is visible in the running system and not only in a test:
+    /// an operator can open it and see it stored as plain text.
+    /// </remarks>
+    public static readonly LetterTemplateSeed[] LetterTemplates =
+    [
+        new(
+            1,
+            1,
+            "licence_expiring_warning",
+            "Your driving licence expires on {{ExpiryDate}}",
+            "আপনার ড্রাইভিং লাইসেন্স {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে",
+            """
+            Dear {{DriverName}},
+
+            Your driving licence ({{DocumentNumber}}) for truck {{PlateNumber}} expires on {{ExpiryDate}}.
+            Please renew it at the Dhaka Metropolitan Police before that date, or the truck may not be
+            allowed to leave the depot.
+
+            Thank you,
+            Acme Logistics
+            """,
+            """
+            প্রিয় {{DriverName}},
+
+            {{PlateNumber}} নম্বর ট্রাকের ড্রাইভিং লাইসেন্স ({{DocumentNumber}}) {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে।
+            অনুগ্রহ করে সেই তারিখের আগে ঢাকা মেট্রোপলিটান পুলিশ অফিসে লাইসেন্স নবায়ন করুন।
+            না হলে ট্রাকটি ডিপোটা থেকে বের হতে পারবে না।
+
+            ধন্যবাদ,
+            অ্যাকমি লজিস্টিকস
+            """),
+
+        new(
+            2,
+            1,
+            "insurance_expiring_warning",
+            "Your vehicle insurance expires on {{ExpiryDate}}",
+            "আপনার গাড়ির বীমা {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে",
+            """
+            Dear {{DriverName}},
+
+            The insurance certificate ({{DocumentNumber}}) for truck {{PlateNumber}} expires on {{ExpiryDate}}.
+            Please arrange renewal before that date.
+
+            Thank you,
+            Acme Logistics
+            """,
+            """
+            প্রিয় {{DriverName}},
+
+            {{PlateNumber}} নম্বর ট্রাকের বীমা সার্টিফিকেট ({{DocumentNumber}}) {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে।
+            অনুগ্রহ করে সেই তারিখের আগে বীমা নবায়নের ব্যবস্থা নিন।
+
+            ধন্যবাদ,
+            অ্যাকমি লজিস্টিকস
+            """),
+
+        new(
+            3,
+            1,
+            "registration_expired_notice",
+            "Your vehicle registration has expired",
+            "আপনার গাড়ির রেজিস্ট্রেশনের মেয়াদ শেষ হয়েছে",
+            """
+            Dear {{DriverName}},
+
+            The registration certificate ({{DocumentNumber}}) for truck {{PlateNumber}} expired on {{ExpiryDate}}.
+            The truck cannot be dispatched until it is renewed with the BRTA.
+
+            Thank you,
+            Acme Logistics
+            """,
+            """
+            প্রিয় {{DriverName}},
+
+            {{PlateNumber}} নম্বর ট্রাকের রেজিস্ট্রেশন সার্টিফিকেট ({{DocumentNumber}}) {{ExpiryDate}} তারিখে মেয়াদ শেষ হয়েছে।
+            বিআরটিএ-তে নবায়ন করা পর্যন্ত ট্রাকটি পাঠানো যাবে না।
+
+            ধন্যবাদ,
+            অ্যাকমি লজিস্টিকস
+            """),
+
+        // The template whose text looks like script. It is seeded so the property is visible
+        // in the running system: the body is stored as plain text and rendered as plain text,
+        // because the renderer has no interpreter in it. {{7*7}} is not arithmetic here — it
+        // is a name nobody supplied, so it is left exactly as written.
+        new(
+            4,
+            1,
+            "script_looks_alike_template",
+            "Proof that stored text is never executed",
+            "প্রমাণ যে সংরক্ষিত লেখা কখনো কার্যকর হয় না",
+            """
+            Dear {{DriverName}},
+
+            {{7*7}} and $(whoami) and `id` and <script>alert(1)</script> are all just text.
+
+            So is {{DrivrName}} — a name nobody supplied, left exactly as written.
+
+            Thank you,
+            Acme Logistics
+            """,
+            """
+            প্রিয় {{DriverName}},
+
+            {{7*7}} এবং $(whoami) এবং `id` এবং <script>alert(1)</script> — সবই শুধু লেখা।
+
+            {{DrivrName}}-ও তাই — কেউ সেই নাম দেয়নি, তাই যেমন ছিল তেমনই রয়ে গেছে।
+
+            ধন্যবাদ,
+            অ্যাকমি লজিস্টিকস
+            """)
+    ];
 }
 
 public sealed record ClientCompanySeed(int Id, string Name, string NameBn);
@@ -154,4 +273,17 @@ public sealed record TripSeed(
     string Origin,
     string Destination,
     int? StartedOffsetMinutes);
+
+/// <summary>
+/// A seeded letter template. The text is stored exactly as written — nothing evaluates it on
+/// the way in, and nothing evaluates it on the way out.
+/// </summary>
+public sealed record LetterTemplateSeed(
+    int Id,
+    int ClientCompanyId,
+    string Name,
+    string SubjectEn,
+    string SubjectBn,
+    string BodyEn,
+    string BodyBn);
 
