@@ -3,14 +3,14 @@ id: 007-dry-run-and-log
 unit: 007-dry-run-and-log
 intent: 001-fleet-and-hr-letters
 type: ddd-construction-bolt
-status: planned
+status: in-progress
 stories:
   - 019-dry-run
   - 020-letter-log
 created: 2026-12-11T00:00:00Z
-started: null
+started: 2026-12-13T00:00:00Z
 completed: null
-current_stage: null
+current_stage: model
 stages_completed: []
 requires_bolts:
   - 006-letter-dispatch
