@@ -8,6 +8,7 @@ using FleetManagement.Domain.Letters;
 using FleetManagement.Domain.Rules;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Domain.Trips;
+using FleetManagement.Letters;
 using FleetManagement.Trips;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
@@ -19,6 +20,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FleetManagement.Api.Tests.Infrastructure;
 
@@ -45,6 +47,18 @@ public class ApiFactory : WebApplicationFactory<Program>
     /// time.
     /// </summary>
     public SettableClock Clock { get; } = new();
+
+    /// <summary>
+    /// The transport the application under test sends through. The test tells it to fail, so a
+    /// failed send is simulated rather than waited for.
+    /// </summary>
+    public ControllableMailer Mailer { get; } = new(NullLogger<ControllableMailer>.Instance);
+
+    /// <summary>
+    /// The wait between two delivery attempts. It does not wait, so the retry path runs in
+    /// milliseconds rather than in seconds.
+    /// </summary>
+    public InstantDelayProvider Delay { get; } = new();
 
     public ApiFactory()
     {
@@ -95,6 +109,16 @@ public class ApiFactory : WebApplicationFactory<Program>
             // the detector is replaced with the SQLite one.
             services.RemoveAll<IUniqueViolationDetector>();
             services.AddSingleton<IUniqueViolationDetector, SqliteUniqueViolationDetector>();
+
+            // The transport is a seam, so the test supplies one that can be told to fail. The
+            // console transport is the application's development default.
+            services.RemoveAll<IMailer>();
+            services.AddSingleton<IMailer>(Mailer);
+
+            // The delay between two delivery attempts does not wait in the test suite. The
+            // retry behaviour is the same either way.
+            services.RemoveAll<IDelayProvider>();
+            services.AddSingleton<IDelayProvider>(Delay);
 
             // The seeded roles and users are inserted by the fixture, not by the application's
             // startup seed, so each test controls exactly what is in the database.
@@ -400,6 +424,52 @@ public class ApiFactory : WebApplicationFactory<Program>
             Status = status,
             CreatedAtUtc = DateTime.UtcNow,
             ActivatedAtUtc = status == RuleStatus.Draft ? null : DateTime.UtcNow
+        });
+
+        await db.SaveChangesAsync();
+
+        return id;
+    }
+
+    /// <summary>
+    /// Creates a letter in a given state. The send time is set only when the status is
+    /// <see cref="LetterStatus.Sent"/>, because a letter that was never sent successfully has
+    /// no send time — and that is what the cool-down reads.
+    /// </summary>
+    public async Task<int> SeedLetterAsync(
+        int id,
+        int clientCompanyId,
+        int driverId,
+        int ruleId,
+        int templateId,
+        PreferredLanguage language,
+        LetterStatus status,
+        DateTime? sentAtUtc = null,
+        DateTime? createdAtUtc = null)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+        if (await db.Letters.AnyAsync(letter => letter.Id == id))
+        {
+            return id;
+        }
+
+        var created = createdAtUtc ?? Clock.UtcNow;
+
+        db.Letters.Add(new Letter
+        {
+            Id = id,
+            ClientCompanyId = clientCompanyId,
+            DriverId = driverId,
+            RuleId = ruleId,
+            TemplateId = templateId,
+            Language = language,
+            Subject = "Subject",
+            Body = "Body",
+            Status = status,
+            SentAtUtc = status == LetterStatus.Sent ? sentAtUtc ?? created : null,
+            CreatedAtUtc = created
         });
 
         await db.SaveChangesAsync();

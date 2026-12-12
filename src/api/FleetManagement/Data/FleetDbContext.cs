@@ -30,6 +30,10 @@ public class FleetDbContext(DbContextOptions<FleetDbContext> options)
 
     public DbSet<LetterRule> LetterRules => Set<LetterRule>();
 
+    public DbSet<Letter> Letters => Set<Letter>();
+
+    public DbSet<LetterDeliveryAttempt> LetterDeliveryAttempts => Set<LetterDeliveryAttempt>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

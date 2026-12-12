@@ -33,6 +33,8 @@ public sealed class Seeder(
         await SeedTripsAsync(cancellationToken);
         await SeedLetterTemplatesAsync(cancellationToken);
         await SeedLetterRulesAsync(cancellationToken);
+        await SeedLettersAsync(cancellationToken);
+        await SeedLetterDeliveryAttemptsAsync(cancellationToken);
     }
 
     private async Task SeedCompaniesAsync(CancellationToken cancellationToken)
@@ -408,6 +410,96 @@ public sealed class Seeder(
                 "Seeded letter rule {RuleId} for trigger {TriggerType}",
                 seed.Id,
                 seed.TriggerType);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the letters. One in each of the states that matter: sent, suppressed and failed.
+    /// </summary>
+    /// <remarks>
+    /// The failed letter is the point of the seed. It has **no send time**, in the same company
+    /// and for the same driver and the same rule as a successful send — so a driver running the
+    /// rule again is still due the letter, because the failed send consumed nothing.
+    ///
+    /// The letter's subject and body are not logged. The body names a driver.
+    /// </remarks>
+    private async Task SeedLettersAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.Letters)
+        {
+            var existing = await db.Letters
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            db.Letters.Add(new Letter
+            {
+                Id = seed.Id,
+                ClientCompanyId = seed.ClientCompanyId,
+                DriverId = seed.DriverId,
+                RuleId = seed.RuleId,
+                TemplateId = seed.TemplateId,
+                Language = seed.Language,
+                Subject = seed.Subject,
+                Body = seed.Body,
+                Status = seed.Status,
+                SuppressionReason = seed.SuppressionReason,
+                SentAtUtc = seed.SentOffsetDays.HasValue
+                    ? clock.UtcNow.AddDays(seed.SentOffsetDays.Value)
+                    : null,
+                CreatedAtUtc = clock.UtcNow.AddDays(seed.SentOffsetDays ?? 0)
+            });
+
+            logger.LogInformation(
+                "Seeded letter {LetterId} with status {LetterStatus}",
+                seed.Id,
+                seed.Status);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the delivery attempts. The history survives the retry, and neither attempt of the
+    /// failed letter opened the cool-down.
+    /// </summary>
+    private async Task SeedLetterDeliveryAttemptsAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.LetterDeliveryAttempts)
+        {
+            var existing = await db.LetterDeliveryAttempts
+                .FirstOrDefaultAsync(
+                    candidate => candidate.LetterId == seed.LetterId
+                        && candidate.AttemptNumber == seed.AttemptNumber,
+                    cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            var startedAt = clock.UtcNow.AddDays(seed.OffsetDays);
+
+            db.LetterDeliveryAttempts.Add(new LetterDeliveryAttempt
+            {
+                LetterId = seed.LetterId,
+                AttemptNumber = seed.AttemptNumber,
+                StartedAtUtc = startedAt,
+                CompletedAtUtc = startedAt,
+                Outcome = seed.Outcome,
+                ErrorMessage = seed.ErrorMessage
+            });
+
+            logger.LogInformation(
+                "Seeded delivery attempt {AttemptNumber} for letter {LetterId} with outcome {Outcome}",
+                seed.AttemptNumber,
+                seed.LetterId,
+                seed.Outcome);
         }
 
         await db.SaveChangesAsync(cancellationToken);

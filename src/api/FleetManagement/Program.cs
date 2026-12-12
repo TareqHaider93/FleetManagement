@@ -159,6 +159,14 @@ builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IUniqueViolationDetector, SqlServerUniqueViolationDetector>();
 builder.Services.AddScoped<TripService>();
 builder.Services.AddScoped<LetterRuleService>();
+builder.Services.AddScoped<LetterDispatchService>();
+
+// The transport is a seam. The console transport is the development default, so the system
+// runs and is testable with no external service; a real SMTP transport is one class and one
+// registration away.
+builder.Services.AddSingleton<IMailer, ConsoleMailer>();
+builder.Services.AddSingleton<IDelayProvider, TaskDelayProvider>();
+
 builder.Services.AddScoped<Seeder>();
 
 // ---- Pipeline ---------------------------------------------------------------
@@ -192,6 +200,7 @@ app.MapTripEndpoints();
 app.MapMobileTripEndpoints();
 app.MapLetterTemplateEndpoints();
 app.MapLetterRuleEndpoints();
+app.MapLetterDispatchEndpoints();
 
 // The document is written from the built application, so the routes above are the routes the
 // document describes. Nothing is seeded and no database is touched: the document is about the

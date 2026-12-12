@@ -1,5 +1,6 @@
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
+using FleetManagement.Domain.Letters;
 using FleetManagement.Domain.Rules;
 using FleetManagement.Domain.Trips;
 
@@ -328,6 +329,98 @@ public static class SeedData
             RuleStatus.Active,
             null)
     ];
+
+    /// <summary>
+    /// The seeded letters. One in each of the states that matter.
+    /// </summary>
+    /// <remarks>
+    /// Letter 3 is the important one. It is a **failed** letter with no send time, in the same
+    /// company and for the same driver and the same rule as letter 1 — which is a successful
+    /// send. A driver running the rule again is still due the letter, because the failed send
+    /// consumed nothing. The seed makes that visible in the running system and not only in a
+    /// test.
+    ///
+    /// Letter 2 is a Bangla letter for a driver whose preference is Bangla, suppressed by an
+    /// earlier Bangla send. The English letter did not suppress it, because the language is
+    /// part of the cool-down key.
+    /// </remarks>
+    public static readonly LetterSeed[] Letters =
+    [
+        // Sent. The cool-down window is open for this driver and this letter.
+        new(
+            1,
+            1,
+            1,
+            1,
+            1,
+            PreferredLanguage.En,
+            LetterStatus.Sent,
+            null,
+            -5,
+            "Your driving licence expires on 2026-12-18",
+
+            """
+            Dear Rahim Uddin,
+
+            Your driving licence (DL-2026-0001) for truck DHA-11-ACME expires on 2026-12-18.
+
+            Thank you,
+            Acme Logistics
+            """),
+
+        // Suppressed by an earlier Bangla send. The English letter did not suppress it —
+        // the language is part of the cool-down key.
+        new(
+            2,
+            1,
+            2,
+            1,
+            1,
+            PreferredLanguage.Bn,
+            LetterStatus.Suppressed,
+            "The same letter was sent on 2026-12-08 and the cool-down of 30 day(s) has not passed.",
+            -5,
+            string.Empty,
+            string.Empty),
+
+        // Failed. Two attempts, both refused. The send time stays null, so the cool-down is
+        // untouched and the letter is still due.
+        new(
+            3,
+            1,
+            1,
+            1,
+            1,
+            PreferredLanguage.En,
+            LetterStatus.Failed,
+            null,
+            -2,
+            "Your driving licence expires on 2026-12-18",
+
+            """
+            Dear Rahim Uddin,
+
+            Your driving licence (DL-2026-0001) for truck DHA-11-ACME expires on 2026-12-18.
+
+            Thank you,
+            Acme Logistics
+            """)
+    ];
+
+    /// <summary>
+    /// The seeded delivery attempts. Letter 1 succeeded on its first attempt; letter 3 failed
+    /// twice.
+    /// </summary>
+    /// <remarks>
+    /// Letter 3's two attempts are the point: the history survives the retry, and neither
+    /// attempt opened the cool-down.
+    /// </remarks>
+    public static readonly LetterDeliveryAttemptSeed[] LetterDeliveryAttempts =
+    [
+        new(1, 1, DeliveryOutcome.Succeeded, null, -5),
+        new(3, 1, DeliveryOutcome.Failed, "The mail transport refused the message.", -2),
+        new(3, 2, DeliveryOutcome.Failed, "The mail transport refused the message.", -2)
+    ];
 }
 
 public sealed record ClientCompanySeed(int Id, string Name, string NameBn);
@@ -419,4 +512,45 @@ public sealed record LetterRuleSeed(
     int LetterTemplateId,
     RuleStatus Status,
     int? RetiredOffsetDays);
+
+/// <summary>
+/// A seeded letter. The subject and the body are the **rendered** text — the letter holds what
+/// was sent, not a reference that could be re-rendered later.
+/// </summary>
+/// <param name="Id">The letter's id.</param>
+/// <param name="ClientCompanyId">The company that owns the letter.</param>
+/// <param name="DriverId">The driver the letter is for.</param>
+/// <param name="RuleId">The rule that produced it.</param>
+/// <param name="TemplateId">The template it was rendered from.</param>
+/// <param name="Language">The language it was written in.</param>
+/// <param name="Status">Where the letter ended up.</param>
+/// <param name="SuppressionReason">Why it was not sent, when it was suppressed.</param>
+/// <param name="SentOffsetDays">
+/// The send time, as an offset in days from the seeded day. Null when the letter was never sent
+/// successfully — which is the whole point of letter 3.
+/// </param>
+/// <param name="Subject">The rendered subject.</param>
+/// <param name="Body">The rendered body.</param>
+public sealed record LetterSeed(
+    int Id,
+    int ClientCompanyId,
+    int DriverId,
+    int RuleId,
+    int TemplateId,
+    PreferredLanguage Language,
+    LetterStatus Status,
+    string? SuppressionReason,
+    int? SentOffsetDays,
+    string Subject,
+    string Body);
+
+/// <summary>
+/// A seeded delivery attempt. The offset is relative to the seeded day.
+/// </summary>
+public sealed record LetterDeliveryAttemptSeed(
+    int LetterId,
+    int AttemptNumber,
+    DeliveryOutcome Outcome,
+    string? ErrorMessage,
+    int OffsetDays);
 

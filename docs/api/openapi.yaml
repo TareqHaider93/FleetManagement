@@ -407,6 +407,81 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+  '/api/v1/letter-rules/{ruleId}/run':
+    post:
+      tags:
+        - Letters
+      summary: 'Run an active rule: match the drivers, suppress the letters inside their cool-down, and send the rest in each driver''s own language.'
+      operationId: RunLetterRule
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterRunResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  /api/v1/letters:
+    get:
+      tags:
+        - Letters
+      summary: 'The letters of the caller''s own company — the ones sent, the ones suppressed and the ones that failed.'
+      operationId: ListLetters
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
   /api/v1/mobile/v1/trips:
     post:
       tags:
@@ -832,6 +907,56 @@ components:
           type: string
           format: date
       additionalProperties: false
+    LetterListResponse:
+      required:
+        - letters
+      type: object
+      properties:
+        letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/LetterResponse'
+          nullable: true
+      additionalProperties: false
+    LetterResponse:
+      required:
+        - driverId
+        - id
+        - language
+        - ruleId
+        - status
+        - templateId
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        driverId:
+          type: integer
+          format: int32
+        ruleId:
+          type: integer
+          format: int32
+        templateId:
+          type: integer
+          format: int32
+        language:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        suppressionReason:
+          type: string
+          nullable: true
+        sentAtUtc:
+          type: string
+          format: date-time
+          nullable: true
+        createdAtUtc:
+          type: string
+          format: date-time
+      additionalProperties: false
     LetterRuleListResponse:
       required:
         - rules
@@ -919,6 +1044,73 @@ components:
         retiredAtUtc:
           type: string
           format: date-time
+          nullable: true
+      additionalProperties: false
+    LetterRunItemResponse:
+      required:
+        - driverId
+        - driverName
+        - id
+        - language
+        - status
+        - templateId
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        driverId:
+          type: integer
+          format: int32
+        driverName:
+          type: string
+          nullable: true
+        templateId:
+          type: integer
+          format: int32
+        language:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        suppressionReason:
+          type: string
+          nullable: true
+        sentAtUtc:
+          type: string
+          format: date-time
+          nullable: true
+      additionalProperties: false
+    LetterRunResponse:
+      required:
+        - failed
+        - letters
+        - matchedDrivers
+        - ruleId
+        - sent
+        - suppressed
+      type: object
+      properties:
+        ruleId:
+          type: integer
+          format: int32
+        matchedDrivers:
+          type: integer
+          format: int32
+        sent:
+          type: integer
+          format: int32
+        suppressed:
+          type: integer
+          format: int32
+        failed:
+          type: integer
+          format: int32
+        letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/LetterRunItemResponse'
           nullable: true
       additionalProperties: false
     LetterTemplateListResponse:

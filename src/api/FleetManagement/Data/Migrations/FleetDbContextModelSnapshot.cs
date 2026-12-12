@@ -170,6 +170,100 @@ namespace FleetManagement.Data.Migrations
                     b.ToTable("TruckDocuments", (string)null);
                 });
 
+            modelBuilder.Entity("FleetManagement.Domain.Letters.Letter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ClientCompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RuleId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SentAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SuppressionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RuleId");
+
+                    b.HasIndex("TemplateId");
+
+                    b.HasIndex("ClientCompanyId", "CreatedAtUtc")
+                        .HasDatabaseName("IX_Letters_Company_Created");
+
+                    b.HasIndex("ClientCompanyId", "DriverId", "RuleId", "TemplateId", "Language")
+                        .HasDatabaseName("IX_Letters_Company_CoolDown")
+                        .HasFilter("Status = 2");
+
+                    b.ToTable("Letters", (string)null);
+                });
+
+            modelBuilder.Entity("FleetManagement.Domain.Letters.LetterDeliveryAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("LetterId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Outcome")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LetterId", "AttemptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LetterDeliveryAttempts_Letter_Number");
+
+                    b.ToTable("LetterDeliveryAttempts", (string)null);
+                });
+
             modelBuilder.Entity("FleetManagement.Domain.Letters.LetterTemplate", b =>
                 {
                     b.Property<int>("Id")
@@ -602,6 +696,30 @@ namespace FleetManagement.Data.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("FleetManagement.Domain.Letters.Letter", b =>
+                {
+                    b.HasOne("FleetManagement.Domain.Rules.LetterRule", null)
+                        .WithMany()
+                        .HasForeignKey("RuleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FleetManagement.Domain.Letters.LetterTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FleetManagement.Domain.Letters.LetterDeliveryAttempt", b =>
+                {
+                    b.HasOne("FleetManagement.Domain.Letters.Letter", null)
+                        .WithMany()
+                        .HasForeignKey("LetterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FleetManagement.Domain.Rules.LetterRule", b =>
