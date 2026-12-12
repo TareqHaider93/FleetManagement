@@ -518,6 +518,10 @@ src/graphify-out/
 
 # Coverage reports — written by `make test` / `make coverage` into ./coverage.
 coverage/
+coverage-run/
+coverage-api/
+coverage-domain/
+coverage-merged/
 
 
 # The brainstorming composer page is a regenerated artefact of the bmad-brainstorming

@@ -20,6 +20,16 @@ public sealed class ControllableMailer(ILogger<ControllableMailer> logger) : IMa
     /// <summary>How many of the next calls succeed before the transport starts failing.</summary>
     public int SucceedsBeforeFailing { get; set; } = int.MaxValue;
 
+    /// <summary>
+    /// How many of the next calls fail before the transport starts succeeding.
+    /// </summary>
+    /// <remarks>
+    /// This is the mirror of <see cref="SucceedsBeforeFailing"/>, and it is what a retry needs:
+    /// a transport that fails once and then recovers is "fails once, then succeeds", which the
+    /// success-first counter cannot express.
+    /// </remarks>
+    public int FailuresBeforeSucceeding { get; set; }
+
     /// <summary>How many calls the transport has been asked to make.</summary>
     public int CallCount { get; private set; }
 
@@ -38,6 +48,23 @@ public sealed class ControllableMailer(ILogger<ControllableMailer> logger) : IMa
         }
     }
 
+    /// <summary>
+    /// Puts the transport back to its starting state. The transport is shared by every test in
+    /// the class, so a test that told it to fail would otherwise leave it failing for the
+    /// next one.
+    /// </summary>
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            _sent.Clear();
+            CallCount = 0;
+            SucceedsBeforeFailing = int.MaxValue;
+            FailuresBeforeSucceeding = 0;
+            Throws = false;
+        }
+    }
+
     /// <inheritdoc />
     public Task<MailResult> SendAsync(MailMessage message, CancellationToken cancellationToken)
     {
@@ -45,19 +72,28 @@ public sealed class ControllableMailer(ILogger<ControllableMailer> logger) : IMa
         {
             CallCount++;
 
+            // The throwing transport throws on every call. It is checked before the success
+            // count, because a transport that is broken is broken whether or not the test
+            // meant this particular call to succeed.
+            if (Throws)
+            {
+                throw new InvalidOperationException("The mail transport is unavailable.");
+            }
+
+            // A transport that fails first and then recovers is the retry case, so it is
+            // checked before the success count too.
+            if (CallCount <= FailuresBeforeSucceeding)
+            {
+                logger.LogWarning("Controllable mailer refused letter {LetterId}", message.LetterId);
+                return Task.FromResult(MailResult.Failure("The mail transport refused the message."));
+            }
+
             if (CallCount <= SucceedsBeforeFailing)
             {
                 _sent.Add(message);
                 logger.LogInformation("Controllable mailer delivered letter {LetterId}", message.LetterId);
                 return Task.FromResult(MailResult.Success());
             }
-        }
-
-        if (Throws)
-        {
-            // The transport is outside the application's control, and an exception from it is a
-            // failed send rather than a crash.
-            throw new InvalidOperationException("The mail transport is unavailable.");
         }
 
         logger.LogWarning("Controllable mailer refused letter {LetterId}", message.LetterId);
@@ -79,6 +115,15 @@ public sealed class InstantDelayProvider : IDelayProvider
 
     /// <summary>The durations that were asked for, in order.</summary>
     public List<TimeSpan> Durations { get; } = [];
+
+    /// <summary>
+    /// Puts the counter back to zero. The provider is shared by every test in the class.
+    /// </summary>
+    public void Reset()
+    {
+        DelayCount = 0;
+        Durations.Clear();
+    }
 
     /// <inheritdoc />
     public Task DelayAsync(TimeSpan duration, CancellationToken cancellationToken)

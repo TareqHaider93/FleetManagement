@@ -390,6 +390,13 @@ public class ApiFactory : WebApplicationFactory<Program>
     /// threshold, a severity, a cool-down and a whitelisted condition object — and the
     /// condition is stored as given.
     /// </summary>
+    /// <remarks>
+    /// The clash key means at most one **active** rule per company and trigger. A test that
+    /// seeds an active rule therefore retires the one already active for that company and
+    /// trigger, so the rule under test is the only active one — the same way HR would
+    /// replace a policy. The filter on the unique index only covers the active rows, so a
+    /// retired rule stays in the table without blocking the new one.
+    /// </remarks>
     public async Task<int> SeedRuleAsync(
         int id,
         int clientCompanyId,
@@ -408,6 +415,21 @@ public class ApiFactory : WebApplicationFactory<Program>
         if (await db.LetterRules.AnyAsync(rule => rule.Id == id))
         {
             return id;
+        }
+
+        if (status == RuleStatus.Active)
+        {
+            var active = await db.LetterRules
+                .Where(rule => rule.ClientCompanyId == clientCompanyId
+                    && rule.TriggerType == triggerType
+                    && rule.Status == RuleStatus.Active)
+                .ToListAsync();
+
+            foreach (var rule in active)
+            {
+                rule.Status = RuleStatus.Retired;
+                rule.RetiredAtUtc = DateTime.UtcNow;
+            }
         }
 
         db.LetterRules.Add(new LetterRule
