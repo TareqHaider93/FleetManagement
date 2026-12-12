@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -68,7 +69,8 @@ public class ExceptionPipelineTests
         var context = ContextWithStatus(StatusCodes.Status500InternalServerError);
         var handler = new ApiExceptionHandler(
             new StubProblemDetailsService(),
-            NullLogger<ApiExceptionHandler>.Instance);
+            NullLogger<ApiExceptionHandler>.Instance,
+            new StubScopeFactory());
 
         var handled = await handler.TryHandleAsync(context, new InvalidOperationException("boom"), CancellationToken.None);
 
@@ -88,7 +90,8 @@ public class ExceptionPipelineTests
         var context = ContextWithStatus(StatusCodes.Status200OK);
         var handler = new ApiExceptionHandler(
             new StubProblemDetailsService(),
-            NullLogger<ApiExceptionHandler>.Instance);
+            NullLogger<ApiExceptionHandler>.Instance,
+            new StubScopeFactory());
 
         await handler.TryHandleAsync(context, ApiException.NotFound("id"), CancellationToken.None);
 
@@ -148,5 +151,32 @@ public class ExceptionPipelineTests
         public ValueTask WriteAsync(ProblemDetailsContext context) => ValueTask.CompletedTask;
 
         public ValueTask TryWriteAsync(ProblemDetailsContext context) => ValueTask.CompletedTask;
+    }
+
+    /// <summary>
+    /// A scope factory that resolves no unique-violation detector, so a database fault is
+    /// translated as a fault rather than a conflict.
+    /// </summary>
+    /// <remarks>
+    /// The handler resolves the detector from the request's scope. This stub stands in for
+    /// that scope in a unit test of the handler's own body, where no detector is needed.
+    /// </remarks>
+    private sealed class StubScopeFactory : IServiceScopeFactory
+    {
+        public IServiceScope CreateScope() => new StubScope();
+
+        private sealed class StubScope : IServiceScope
+        {
+            public IServiceProvider ServiceProvider { get; } = new EmptyServiceProvider();
+
+            public void Dispose()
+            {
+            }
+        }
+
+        private sealed class EmptyServiceProvider : IServiceProvider
+        {
+            public object? GetService(Type serviceType) => null;
+        }
     }
 }

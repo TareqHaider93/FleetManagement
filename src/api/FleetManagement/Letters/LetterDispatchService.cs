@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FleetManagement.Common;
 using FleetManagement.Data;
 using FleetManagement.Domain.Drivers;
@@ -140,6 +141,74 @@ public sealed class LetterDispatchService(
     /// inside the same run.
     /// </remarks>
     public const int MaxAttempts = 3;
+
+    /// <summary>The columns the letter log may be sorted on.</summary>
+    /// <remarks>
+    /// The log's own order is newest first, which is what a reader wants. The allow-list
+    /// makes that order explicit rather than implicit, so a caller asking for
+    /// <c>sortBy=sentAt</c> gets it and a caller asking for a column the log does not have
+    /// gets a <c>422</c> naming it.
+    /// </remarks>
+    private static readonly SortMap<Letter> LetterSorts = new(
+        new Dictionary<string, Expression<Func<Letter, object?>>>
+        {
+            ["createdAt"] = letter => letter.CreatedAtUtc,
+            ["sentAt"] = letter => letter.SentAtUtc,
+            ["status"] = letter => letter.Status,
+            ["id"] = letter => letter.Id
+        });
+
+    /// <summary>The names the letter log may be sorted on.</summary>
+    public static IReadOnlyList<string> SortNames => LetterSorts.Names;
+
+    /// <summary>The filters the letter log accepts.</summary>
+    private static readonly FilterMap<Letter> LetterFilters = new(
+        new Dictionary<string, FilterSpec<Letter>>
+        {
+            ["driverId"] = FilterSpec<Letter>.Of(
+                "driverId",
+                value => int.TryParse(value, out var parsed)
+                    ? (Parsed: true, Value: parsed)
+                    : (Parsed: false, Value: 0),
+                driverId => letter => letter.DriverId == driverId),
+            ["ruleId"] = FilterSpec<Letter>.Of(
+                "ruleId",
+                value => int.TryParse(value, out var parsed)
+                    ? (Parsed: true, Value: parsed)
+                    : (Parsed: false, Value: 0),
+                ruleId => letter => letter.RuleId == ruleId),
+            ["status"] = FilterSpec<Letter>.Of(
+                "status",
+                value => ParseStatus(value) is { } status
+                    ? (Parsed: true, Value: status)
+                    : (Parsed: false, Value: default(LetterStatus)),
+                status => letter => letter.Status == status)
+        });
+
+    /// <summary>
+    /// The outcome filter, read in the API's own spelling: lower case.
+    /// </summary>
+    /// <remarks>
+    /// The set is closed. A value outside it cannot be read, and a filter that cannot be read
+    /// is a <c>422</c> naming the filter — not a filter that silently matches nothing.
+    /// </remarks>
+    private static LetterStatus? ParseStatus(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return value.Trim().ToLowerInvariant() switch
+        {
+            "pending" => LetterStatus.Pending,
+            "sending" => LetterStatus.Sending,
+            "sent" => LetterStatus.Sent,
+            "suppressed" => LetterStatus.Suppressed,
+            "failed" => LetterStatus.Failed,
+            _ => null
+        };
+    }
 
     /// <summary>
     /// Runs the rule and sends the letters it produces.
@@ -454,38 +523,40 @@ public sealed class LetterDispatchService(
         LetterLogQuery query,
         CancellationToken cancellationToken)
     {
-        var letters = db.Letters.InScope(scope);
-
-        if (query.DriverId.HasValue)
+        var filters = new Dictionary<string, string?>
         {
-            letters = letters.Where(letter => letter.DriverId == query.DriverId.Value);
-        }
+            ["driverId"] = query.DriverId?.ToString(),
+            ["ruleId"] = query.RuleId?.ToString(),
+            ["status"] = query.Status?.ToString()
+        };
 
-        if (query.RuleId.HasValue)
+        // The scope is applied in the data-access layer before the filter narrows the query,
+        // so a filter can only ever subtract from what the scope allows.
+        var letters = db.Letters
+            .InScope(scope)
+            .ApplyFilters(filters, LetterFilters);
+
+        var request = new PageRequest
         {
-            letters = letters.Where(letter => letter.RuleId == query.RuleId.Value);
-        }
+            Page = query.Page,
+            PageSize = query.PageSize,
+            SortBy = query.SortBy,
+            Direction = query.Direction
+        };
 
-        if (query.Status.HasValue)
-        {
-            letters = letters.Where(letter => letter.Status == query.Status.Value);
-        }
-
-        var totalCount = await letters.CountAsync(cancellationToken);
-
-        var page = await letters
-            .OrderByDescending(letter => letter.CreatedAtUtc)
-            .ThenByDescending(letter => letter.Id)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .ToListAsync(cancellationToken);
+        var paged = await letters.ToPageAsync(
+            request,
+            LetterSorts,
+            letter => letter.Id,
+            cancellationToken);
 
         return new LetterLogPage
         {
-            Letters = page,
-            Page = query.Page,
-            PageSize = query.PageSize,
-            TotalCount = totalCount
+            Letters = paged.Items,
+            Page = paged.Page,
+            PageSize = paged.PageSize,
+            TotalCount = paged.TotalCount,
+            TotalPages = paged.TotalPages
         };
     }
 

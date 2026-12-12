@@ -1,3 +1,4 @@
+using FleetManagement.Common;
 using FleetManagement.Domain.Letters;
 
 namespace FleetManagement.Letters;
@@ -29,6 +30,12 @@ public sealed record LetterLogQuery
 
     /// <summary>How many letters per page.</summary>
     public int PageSize { get; init; } = 20;
+
+    /// <summary>The column to order by. Null means the log's own order, newest first.</summary>
+    public string? SortBy { get; init; }
+
+    /// <summary>The direction of that order.</summary>
+    public SortDirection Direction { get; init; } = SortDirection.Ascending;
 }
 
 /// <summary>
@@ -44,4 +51,7 @@ public sealed record LetterLogPage
 
     /// <summary>How many letters the filters matched in total, across every page.</summary>
     public required int TotalCount { get; init; }
+
+    /// <summary>How many pages that is.</summary>
+    public required int TotalPages { get; init; }
 }

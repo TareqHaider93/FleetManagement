@@ -19,9 +19,6 @@ namespace FleetManagement.Letters;
 /// </remarks>
 public static class LetterDispatchEndpoints
 {
-    /// <summary>The largest page the log will return.</summary>
-    public const int MaxPageSize = 100;
-
     public static IEndpointRouteBuilder MapLetterDispatchEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1")
@@ -142,15 +139,22 @@ public static class LetterDispatchEndpoints
         string? status,
         int? page,
         int? pageSize,
+        string? sortBy,
+        string? direction,
         IScopeAccessor scopeAccessor,
         LetterDispatchService service,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
 
-        var (resolvedPage, resolvedPageSize) = ReadPaging(page, pageSize);
-
-        var letterStatus = ReadStatus(status);
+        // The page is read by the shared helper, so a bad page is refused the same way
+        // everywhere and the log's own order is declared rather than implied.
+        var request = PageQuery.Read(
+            page,
+            pageSize,
+            sortBy,
+            direction,
+            LetterDispatchService.SortNames);
 
         var result = await service.ListAsync(
             scope,
@@ -158,32 +162,30 @@ public static class LetterDispatchEndpoints
             {
                 DriverId = driverId,
                 RuleId = ruleId,
-                Status = letterStatus,
-                Page = resolvedPage,
-                PageSize = resolvedPageSize
+                Status = ReadStatus(status),
+                Page = request.Page,
+                PageSize = request.PageSize,
+                SortBy = request.SortBy,
+                Direction = request.Direction
             },
             cancellationToken);
 
-        return Results.Ok(new LetterListResponse
-        {
-            Letters = result.Letters
-                .Select(letter => new LetterResponse
-                {
-                    Id = letter.Id,
-                    DriverId = letter.DriverId,
-                    RuleId = letter.RuleId,
-                    TemplateId = letter.TemplateId,
-                    Language = LanguageName(letter.Language),
-                    Status = StatusName(letter.Status),
-                    SuppressionReason = letter.SuppressionReason,
-                    SentAtUtc = letter.SentAtUtc,
-                    CreatedAtUtc = letter.CreatedAtUtc
-                })
-                .ToList(),
-            Page = result.Page,
-            PageSize = result.PageSize,
-            TotalCount = result.TotalCount
-        });
+        var items = result.Letters
+            .Select(letter => new LetterResponse
+            {
+                Id = letter.Id,
+                DriverId = letter.DriverId,
+                RuleId = letter.RuleId,
+                TemplateId = letter.TemplateId,
+                Language = LanguageName(letter.Language),
+                Status = StatusName(letter.Status),
+                SuppressionReason = letter.SuppressionReason,
+                SentAtUtc = letter.SentAtUtc,
+                CreatedAtUtc = letter.CreatedAtUtc
+            })
+            .ToList();
+
+        return Results.Ok(LetterListResponse.From(items, result.Page, result.PageSize, result.TotalCount));
     }
 
     /// <summary>
@@ -258,53 +260,6 @@ public static class LetterDispatchEndpoints
         }
 
         return resolved;
-    }
-
-    /// <summary>
-    /// The paging, checked rather than clamped.
-    /// </summary>
-    private static (int Page, int PageSize) ReadPaging(int? page, int? pageSize)
-    {
-        var resolvedPage = page ?? 1;
-        var resolvedPageSize = pageSize ?? 20;
-
-        if (resolvedPage < 1)
-        {
-            throw new ApiException(
-                StatusCodes.Status422UnprocessableEntity,
-                new ApiErrorResponse
-                {
-                    Errors =
-                    [
-                        new ApiError
-                        {
-                            Field = "page",
-                            Code = ErrorCodes.Invalid,
-                            Message = "The page starts at 1."
-                        }
-                    ]
-                });
-        }
-
-        if (resolvedPageSize < 1 || resolvedPageSize > MaxPageSize)
-        {
-            throw new ApiException(
-                StatusCodes.Status422UnprocessableEntity,
-                new ApiErrorResponse
-                {
-                    Errors =
-                    [
-                        new ApiError
-                        {
-                            Field = "pageSize",
-                            Code = ErrorCodes.Invalid,
-                            Message = $"The page size is between 1 and {MaxPageSize}."
-                        }
-                    ]
-                });
-        }
-
-        return (resolvedPage, resolvedPageSize);
     }
 
     /// <summary>

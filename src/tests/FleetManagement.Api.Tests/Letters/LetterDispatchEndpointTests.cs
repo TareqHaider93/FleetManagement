@@ -510,8 +510,8 @@ public class LetterDispatchEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var body = await response.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        body!.Letters.Should().Contain(letter => letter.Id == mine);
-        body.Letters.Should().NotContain(letter => letter.Id == theirs);
+        body!.Items.Should().Contain(letter => letter.Id == mine);
+        body.Items.Should().NotContain(letter => letter.Id == theirs);
     }
 
     // A driver may not run a rule — the wording is HR's business.

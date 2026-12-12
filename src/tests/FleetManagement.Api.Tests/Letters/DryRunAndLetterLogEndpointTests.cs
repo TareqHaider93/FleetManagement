@@ -161,10 +161,10 @@ public class DryRunAndLetterLogEndpointTests(ApiFactory factory) : IClassFixture
 
         var body = await response.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        body!.Letters.Should().Contain(letter => letter.Id == sentId);
-        body.Letters.Should().Contain(letter => letter.Id == suppressedId);
+        body!.Items.Should().Contain(letter => letter.Id == sentId);
+        body.Items.Should().Contain(letter => letter.Id == suppressedId);
 
-        var sent = body.Letters.Single(letter => letter.Id == sentId);
+        var sent = body.Items.Single(letter => letter.Id == sentId);
         sent.DriverId.Should().Be(setup.DriverId);
         sent.RuleId.Should().Be(setup.RuleId);
         sent.TemplateId.Should().Be(setup.TemplateId);
@@ -172,7 +172,7 @@ public class DryRunAndLetterLogEndpointTests(ApiFactory factory) : IClassFixture
         sent.Status.Should().Be("sent");
         sent.SentAtUtc.Should().NotBeNull();
 
-        var suppressed = body.Letters.Single(letter => letter.Id == suppressedId);
+        var suppressed = body.Items.Single(letter => letter.Id == suppressedId);
         suppressed.Status.Should().Be("suppressed");
 
         // A suppressed letter carries its reason. A log entry with no reason is an unanswered
@@ -206,7 +206,7 @@ public class DryRunAndLetterLogEndpointTests(ApiFactory factory) : IClassFixture
 
         var body = await response.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        body!.Letters.Should().HaveCount(2);
+        body!.Items.Should().HaveCount(2);
         body.Page.Should().Be(1);
         body.PageSize.Should().Be(2);
         body.TotalCount.Should().Be(5);
@@ -215,11 +215,11 @@ public class DryRunAndLetterLogEndpointTests(ApiFactory factory) : IClassFixture
         var second = await client.GetAsync("/api/v1/letters?page=2&pageSize=2");
         var secondBody = await second.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        secondBody!.Letters.Should().HaveCount(2);
+        secondBody!.Items.Should().HaveCount(2);
         secondBody.Page.Should().Be(2);
 
-        var firstIds = body.Letters.Select(letter => letter.Id).ToList();
-        secondBody.Letters.Should().NotContain(letter => firstIds.Contains(letter.Id));
+        var firstIds = body.Items.Select(letter => letter.Id).ToList();
+        secondBody.Items.Should().NotContain(letter => firstIds.Contains(letter.Id));
     }
 
     // AC20.3 — given a list of letters, when I filter it, then it is filterable by driver, rule
@@ -283,24 +283,24 @@ public class DryRunAndLetterLogEndpointTests(ApiFactory factory) : IClassFixture
         var driverResponse = await client.GetAsync($"/api/v1/letters?driverId={setup.DriverId}");
         var driverBody = await driverResponse.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        driverBody!.Letters.Should().Contain(letter => letter.Id == mine);
-        driverBody.Letters.Should().Contain(letter => letter.Id == byRule);
-        driverBody.Letters.Should().Contain(letter => letter.Id == failed);
-        driverBody.Letters.Should().NotContain(letter => letter.Id == byDriver);
+        driverBody!.Items.Should().Contain(letter => letter.Id == mine);
+        driverBody.Items.Should().Contain(letter => letter.Id == byRule);
+        driverBody.Items.Should().Contain(letter => letter.Id == failed);
+        driverBody.Items.Should().NotContain(letter => letter.Id == byDriver);
 
         // By rule.
         var ruleResponse = await client.GetAsync($"/api/v1/letters?ruleId={otherRuleId}");
         var ruleBody = await ruleResponse.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        ruleBody!.Letters.Should().ContainSingle();
-        ruleBody.Letters[0].Id.Should().Be(byRule);
+        ruleBody!.Items.Should().ContainSingle();
+        ruleBody.Items[0].Id.Should().Be(byRule);
 
         // By outcome.
         var statusResponse = await client.GetAsync("/api/v1/letters?status=failed");
         var statusBody = await statusResponse.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        statusBody!.Letters.Should().ContainSingle();
-        statusBody.Letters[0].Id.Should().Be(failed);
+        statusBody!.Items.Should().ContainSingle();
+        statusBody.Items[0].Id.Should().Be(failed);
     }
 
     // ---- The behavioural tests ---------------------------------------------------
@@ -458,7 +458,7 @@ public class DryRunAndLetterLogEndpointTests(ApiFactory factory) : IClassFixture
 
         var body = await response.Content.ReadFromJsonAsync<LetterListResponse>();
 
-        body!.Letters.Should().NotContain(letter => letter.Id == theirs);
+        body!.Items.Should().NotContain(letter => letter.Id == theirs);
     }
 
     // The log does not carry the letter text.

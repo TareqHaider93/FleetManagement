@@ -108,23 +108,37 @@ public static class LetterRuleEndpoints
     }
 
     private static async Task<IResult> ListRulesAsync(
+        int? page,
+        int? pageSize,
+        string? sortBy,
+        string? direction,
+        string? status,
+        string? triggerType,
         IScopeAccessor scopeAccessor,
         LetterRuleService service,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
 
-        var rules = await service.ListAsync(scope, cancellationToken);
+        var request = PageQuery.Read(page, pageSize, sortBy, direction, LetterRuleService.SortNames);
+
+        var filters = new Dictionary<string, string?>
+        {
+            ["status"] = status,
+            ["triggerType"] = triggerType
+        };
+
+        var paged = await service.ListAsync(scope, request, filters, cancellationToken);
 
         var names = await service.TemplateNamesAsync(
-            rules.Select(rule => rule.LetterTemplateId),
+            paged.Items.Select(rule => rule.LetterTemplateId),
             cancellationToken);
 
-        var items = rules
+        var items = paged.Items
             .Select(rule => ToResponse(rule, names.GetValueOrDefault(rule.LetterTemplateId, string.Empty)))
             .ToList();
 
-        return Results.Ok(new LetterRuleListResponse { Rules = items });
+        return Results.Ok(LetterRuleListResponse.From(items, paged.Page, paged.PageSize, paged.TotalCount));
     }
 
     private static async Task<IResult> GetRuleAsync(

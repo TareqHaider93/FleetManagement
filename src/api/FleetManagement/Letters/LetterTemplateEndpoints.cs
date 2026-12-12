@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FleetManagement.Auth;
 using FleetManagement.Common;
 using FleetManagement.Contracts;
@@ -19,6 +20,15 @@ namespace FleetManagement.Letters;
 /// </remarks>
 public static class LetterTemplateEndpoints
 {
+    /// <summary>The columns the template list may be sorted on.</summary>
+    private static readonly SortMap<LetterTemplate> TemplateSorts = new(
+        new Dictionary<string, Expression<Func<LetterTemplate, object?>>>
+        {
+            ["name"] = template => template.Name,
+            ["createdAt"] = template => template.CreatedAtUtc,
+            ["id"] = template => template.Id
+        });
+
     public static IEndpointRouteBuilder MapLetterTemplateEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/letter-templates")
@@ -190,21 +200,31 @@ public static class LetterTemplateEndpoints
     }
 
     private static async Task<IResult> ListTemplatesAsync(
+        int? page,
+        int? pageSize,
+        string? sortBy,
+        string? direction,
         IScopeAccessor scopeAccessor,
         FleetDbContext db,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
 
-        var templates = await db.LetterTemplates
-            .InScope(scope)
-            .OrderBy(template => template.Name)
-            .ToListAsync(cancellationToken);
+        var request = PageQuery.Read(page, pageSize, sortBy, direction, TemplateSorts.Names);
 
-        return Results.Ok(new LetterTemplateListResponse
-        {
-            Templates = templates.Select(ToResponse).ToList()
-        });
+        // The scope is applied in the data-access layer, before the sort narrows the query,
+        // so the count counts the rows the caller may see and no more.
+        var query = db.LetterTemplates.InScope(scope);
+
+        var paged = await query.ToPageAsync(
+            request,
+            TemplateSorts,
+            template => template.Id,
+            cancellationToken);
+
+        var items = paged.Items.Select(ToResponse).ToList();
+
+        return Results.Ok(LetterTemplateListResponse.From(items, paged.Page, paged.PageSize, paged.TotalCount));
     }
 
     private static async Task<IResult> GetTemplateAsync(

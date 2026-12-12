@@ -1,7 +1,9 @@
+using System.Linq.Expressions;
 using FleetManagement.Auth;
 using FleetManagement.Common;
 using FleetManagement.Contracts;
 using FleetManagement.Data;
+using FleetManagement.Domain.Tenancy;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +15,33 @@ namespace FleetManagement.Endpoints;
 /// </summary>
 public static class UserEndpoints
 {
+    /// <summary>The columns the user list may be sorted on.</summary>
+    private static readonly SortMap<ApplicationUser> UserSorts = new(
+        new Dictionary<string, Expression<Func<ApplicationUser, object?>>>
+        {
+            ["userName"] = user => user.UserName,
+            ["createdAt"] = user => user.CreatedAtUtc,
+            ["id"] = user => user.Id
+        });
+
+    /// <summary>The filters the user list accepts.</summary>
+    private static readonly FilterMap<ApplicationUser> UserFilters = new(
+        new Dictionary<string, FilterSpec<ApplicationUser>>
+        {
+            ["isActive"] = FilterSpec<ApplicationUser>.Of(
+                "isActive",
+                value => bool.TryParse(value, out var parsed)
+                    ? (Parsed: true, Value: parsed)
+                    : (Parsed: false, Value: false),
+                parsed => user => user.IsActive == parsed),
+            ["language"] = FilterSpec<ApplicationUser>.Of(
+                "language",
+                value => value.Trim() is { Length: > 0 } trimmed
+                    ? (Parsed: true, Value: trimmed)
+                    : (Parsed: false, Value: string.Empty),
+                language => user => user.Language == language)
+        });
+
     public static IEndpointRouteBuilder MapUserEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/users")
@@ -22,10 +51,11 @@ public static class UserEndpoints
         group.MapGet("/", ListAsync)
             .RequireAuthorization(policy => policy.RequireRole(Roles.FleetManager, Roles.HrOfficer, Roles.OperationsDirector))
             .WithName("ListUsers")
-            .WithSummary("The users of the caller's own company.")
+            .WithSummary("The users of the caller's own company. Paged, sortable and filterable.")
             .Produces<UserListResponse>(StatusCodes.Status200OK)
             .Produces<ApiErrorResponse>(StatusCodes.Status401Unauthorized)
-            .Produces<ApiErrorResponse>(StatusCodes.Status403Forbidden);
+            .Produces<ApiErrorResponse>(StatusCodes.Status403Forbidden)
+            .Produces<ApiErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
         group.MapGet("/{id}", GetByIdAsync)
             .RequireAuthorization()
@@ -42,24 +72,45 @@ public static class UserEndpoints
     private static async Task<IResult> ListAsync(
         IScopeAccessor scopeAccessor,
         FleetDbContext db,
+        int? page,
+        int? pageSize,
+        string? sortBy,
+        string? direction,
+        string? isActive,
+        string? language,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
 
-        var users = await db.Users
+        var request = PageQuery.Read(page, pageSize, sortBy, direction, UserSorts.Names);
+
+        var filters = new Dictionary<string, string?>
+        {
+            ["isActive"] = isActive,
+            ["language"] = language
+        };
+
+        // The scope is applied in the data-access layer, before the filter narrows the query,
+        // so a filter can only ever subtract from what the scope allows.
+        var query = db.Users
             .InScope(scope)
-            .OrderBy(user => user.UserName)
-            .ToListAsync(cancellationToken);
+            .ApplyFilters(filters, UserFilters);
+
+        var paged = await query.ToPageAsync(
+            request,
+            UserSorts,
+            user => user.Id,
+            cancellationToken);
 
         var roles = await db.UserRoles
-            .Where(userRole => users.Select(user => user.Id).Contains(userRole.UserId))
+            .Where(userRole => paged.Items.Select(user => user.Id).Contains(userRole.UserId))
             .ToDictionaryAsync(userRole => userRole.UserId, userRole => userRole.RoleId, cancellationToken);
 
         var roleNames = await db.Roles
             .Where(role => roles.Values.Contains(role.Id))
             .ToDictionaryAsync(role => role.Id, role => role.Name!, cancellationToken);
 
-        var items = users
+        var items = paged.Items
             .Select(user => new UserResponse
             {
                 Id = user.Id,
@@ -73,7 +124,7 @@ public static class UserEndpoints
             })
             .ToList();
 
-        return Results.Ok(new UserListResponse { Items = items });
+        return Results.Ok(UserListResponse.From(items, paged.Page, paged.PageSize, paged.TotalCount));
     }
 
     private static async Task<IResult> GetByIdAsync(

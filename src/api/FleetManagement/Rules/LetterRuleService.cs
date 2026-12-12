@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Text.Json;
 using FleetManagement.Common;
 using FleetManagement.Data;
@@ -22,6 +23,75 @@ public sealed class LetterRuleService(
     IUniqueViolationDetector uniqueViolationDetector,
     ILogger<LetterRuleService> logger)
 {
+    /// <summary>The columns the rule list may be sorted on.</summary>
+    private static readonly SortMap<LetterRule> RuleSorts = new(
+        new Dictionary<string, Expression<Func<LetterRule, object?>>>
+        {
+            ["name"] = rule => rule.Name,
+            ["createdAt"] = rule => rule.CreatedAtUtc,
+            ["id"] = rule => rule.Id
+        });
+
+    /// <summary>The filters the rule list accepts.</summary>
+    private static readonly FilterMap<LetterRule> RuleFilters = new(
+        new Dictionary<string, FilterSpec<LetterRule>>
+        {
+            ["status"] = FilterSpec<LetterRule>.Of(
+                "status",
+                value => ParseRuleStatus(value) is { } status
+                    ? (Parsed: true, Value: status)
+                    : (Parsed: false, Value: default(RuleStatus)),
+                status => rule => rule.Status == status),
+            ["triggerType"] = FilterSpec<LetterRule>.Of(
+                "triggerType",
+                value => ParseTriggerType(value) is { } triggerType
+                    ? (Parsed: true, Value: triggerType)
+                    : (Parsed: false, Value: default(TriggerType)),
+                triggerType => rule => rule.TriggerType == triggerType)
+        });
+
+    /// <summary>The names the rule list may be sorted on.</summary>
+    public static IReadOnlyList<string> SortNames => RuleSorts.Names;
+
+    /// <summary>
+    /// The lifecycle filter, read in the API's own spelling: lower case.
+    /// </summary>
+    /// <remarks>
+    /// The set is closed. A value outside it cannot be read, and a filter that cannot be read
+    /// is a <c>422</c> naming the filter — not a filter that silently matches nothing.
+    /// </remarks>
+    private static RuleStatus? ParseRuleStatus(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return value.Trim().ToLowerInvariant() switch
+        {
+            "draft" => RuleStatus.Draft,
+            "active" => RuleStatus.Active,
+            "retired" => RuleStatus.Retired,
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// The trigger filter, read in the API's own spelling.
+    /// </summary>
+    /// <remarks>
+    /// The parser is the validator's, so the trigger the filter accepts is the trigger the
+    /// rule may be created with. Two parsers for one closed set would drift.
+    /// </remarks>
+    private static TriggerType? ParseTriggerType(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return RuleValidator.TryParseTrigger(value.Trim(), out var trigger) ? trigger : null;
+    }
     /// <summary>
     /// Creates a draft rule, after checking that the rule may exist at all.
     /// </summary>
@@ -265,14 +335,28 @@ public sealed class LetterRuleService(
         return rule;
     }
 
-    /// <summary>The rules of the caller's own company, ordered by name.</summary>
-    public async Task<IReadOnlyList<LetterRule>> ListAsync(
+    /// <summary>The rules of the caller's own company, paged and ordered.</summary>
+    /// <remarks>
+    /// The scope is applied in the data-access layer before the filter narrows the query, so a
+    /// filter can only ever subtract from what the scope allows. The count runs against the
+    /// scoped and filtered query, so it counts the rows the caller may see and no more.
+    /// </remarks>
+    public async Task<PageResult<LetterRule>> ListAsync(
         TenantScope scope,
-        CancellationToken cancellationToken) =>
-        await db.LetterRules
+        PageRequest request,
+        IReadOnlyDictionary<string, string?> filters,
+        CancellationToken cancellationToken)
+    {
+        var query = db.LetterRules
             .InScope(scope)
-            .OrderBy(rule => rule.Name)
-            .ToListAsync(cancellationToken);
+            .ApplyFilters(filters, RuleFilters);
+
+        return await query.ToPageAsync(
+            request,
+            RuleSorts,
+            rule => rule.Id,
+            cancellationToken);
+    }
 
     /// <summary>
     /// One rule of the caller's own company, with the name of the template it points at.

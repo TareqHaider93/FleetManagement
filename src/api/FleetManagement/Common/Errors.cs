@@ -76,7 +76,6 @@ public static class ApiErrors
         Errors = [new ApiError { Field = "body", Code = ErrorCodes.Internal, Message = "The request could not be completed." }]
     };
 }
-
 /// <summary>
 /// A refusal that carries the error contract to the endpoint, so a refusal is a value rather
 /// than an exception that escapes to the client.
@@ -99,4 +98,15 @@ public sealed class ApiException : Exception
     public static ApiException Forbidden(string message) => new(StatusCodes.Status403Forbidden, ApiErrors.Forbidden(message));
 
     public static ApiException Unauthorized(string message) => new(StatusCodes.Status401Unauthorized, ApiErrors.Unauthorized(message));
+
+    /// <summary>
+    /// A field or a query parameter that was wrong. The field is named, because the module's
+    /// rule is that a validation error names the bad field.
+    /// </summary>
+    public static ApiException InvalidField(string field, string message)
+        => new(StatusCodes.Status422UnprocessableEntity, ApiErrors.Invalid(field, message));
+
+    /// <summary>A request that could not be read at all.</summary>
+    public static ApiException BadRequest(string message)
+        => new(StatusCodes.Status400BadRequest, ApiErrors.Invalid("body", message));
 }

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FleetManagement.Common;
 
 namespace FleetManagement.Contracts;
 
@@ -72,7 +73,22 @@ public sealed class LetterRuleResponse
 }
 
 /// <summary>A company's rules.</summary>
-public sealed class LetterRuleListResponse
+/// <remarks>
+/// The list shape is <see cref="PageResult{T}"/>, which every list in the API uses.
+/// </remarks>
+public sealed class LetterRuleListResponse : PageResult<LetterRuleResponse>
 {
-    public required IReadOnlyList<LetterRuleResponse> Rules { get; init; }
+    /// <summary>Builds a page of rules.</summary>
+    public static LetterRuleListResponse From(
+        IReadOnlyList<LetterRuleResponse> items,
+        int page,
+        int pageSize,
+        int totalCount) => new()
+    {
+        Items = items,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount,
+        TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
+    };
 }

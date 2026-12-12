@@ -1,4 +1,5 @@
 using FleetManagement.Tenancy;
+using FleetManagement.Trips;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,11 +13,16 @@ public sealed class ApiExceptionHandler : IExceptionHandler
 {
     private readonly IProblemDetailsService _problemDetailsService;
     private readonly ILogger<ApiExceptionHandler> _logger;
+    private readonly IServiceScopeFactory _scopeFactory;
 
-    public ApiExceptionHandler(IProblemDetailsService problemDetailsService, ILogger<ApiExceptionHandler> logger)
+    public ApiExceptionHandler(
+        IProblemDetailsService problemDetailsService,
+        ILogger<ApiExceptionHandler> logger,
+        IServiceScopeFactory scopeFactory)
     {
         _problemDetailsService = problemDetailsService;
         _logger = logger;
+        _scopeFactory = scopeFactory;
     }
 
     public async ValueTask<bool> TryHandleAsync(
@@ -24,7 +30,7 @@ public sealed class ApiExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var (statusCode, errorResponse) = Translate(exception);
+        var (statusCode, errorResponse) = Translate(exception, _scopeFactory);
 
         if (statusCode >= StatusCodes.Status500InternalServerError)
         {
@@ -47,7 +53,11 @@ public sealed class ApiExceptionHandler : IExceptionHandler
         }
 
         httpContext.Response.StatusCode = statusCode;
-        httpContext.Response.ContentType = "application/problem+json";
+
+        // The body is this API's own `{errors: [...]}` shape and has no `type`, `title` or
+        // `status` in it. Advertising `application/problem+json` would make a generated client
+        // look for fields the body does not carry.
+        httpContext.Response.ContentType = "application/json";
 
         await httpContext.Response.WriteAsJsonAsync(
             errorResponse,
@@ -60,7 +70,14 @@ public sealed class ApiExceptionHandler : IExceptionHandler
     /// Maps an exception to the contract. Every failure in the API comes through here, so the
     /// shape cannot drift between endpoints.
     /// </summary>
-    public static (int StatusCode, ApiErrorResponse ErrorResponse) Translate(Exception exception)
+    /// <remarks>
+    /// The unique-violation detector is resolved from the request's scope rather than injected,
+    /// because the handler is a singleton and the detector is scoped. The scope is the
+    /// request's, so the detector it resolves is the one configured for this request.
+    /// </remarks>
+    public static (int StatusCode, ApiErrorResponse ErrorResponse) Translate(
+        Exception exception,
+        IServiceScopeFactory? scopeFactory = null)
     {
         switch (exception)
         {
@@ -77,21 +94,60 @@ public sealed class ApiExceptionHandler : IExceptionHandler
                 return (StatusCodes.Status404NotFound, ApiErrors.NotFound());
 
             case DbUpdateConcurrencyException:
-                return (StatusCodes.Status409Conflict, new ApiErrorResponse
-                {
-                    Errors = [new ApiError { Field = "body", Code = ErrorCodes.Conflict, Message = "The record was changed by someone else." }]
-                });
+                return (StatusCodes.Status409Conflict, Conflict("The record was changed by someone else."));
 
             case DbUpdateException:
-                return (StatusCodes.Status409Conflict, new ApiErrorResponse
-                {
-                    Errors = [new ApiError { Field = "body", Code = ErrorCodes.Conflict, Message = "The record could not be saved." }]
-                });
+                // A unique index violation is a conflict with the current state, and the
+                // client can act on it: reload and try again. Every other database failure is
+                // the server faulting — a deadlock, a lost connection — and answering it with
+                // a conflict would send the operator after a phantom concurrency problem
+                // while the real fault goes unreported. ADR 0011.
+                return IsUniqueViolation(exception, scopeFactory)
+                    ? (StatusCodes.Status409Conflict, Conflict("The record could not be saved."))
+                    : (StatusCodes.Status500InternalServerError, ApiErrors.Internal());
 
             default:
                 return (StatusCodes.Status500InternalServerError, ApiErrors.Internal());
         }
     }
+
+    /// <summary>
+    /// Whether the failure is a uniqueness violation, according to the provider's answer.
+    /// </summary>
+    /// <remarks>
+    /// The detector is the seam that already answers this question for each provider: SQL
+    /// Server's 2601 and 2627 in the application, SQLite's in the test project. The detection
+    /// is not re-implemented by inspecting exception numbers inline, because those numbers are
+    /// provider-specific and a check written against one provider's silently does nothing on
+    /// another.
+    /// </remarks>
+    private static bool IsUniqueViolation(Exception exception, IServiceScopeFactory? scopeFactory)
+    {
+        if (scopeFactory is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var detector = scope.ServiceProvider.GetService<IUniqueViolationDetector>();
+
+            return detector is not null && detector.IsUniqueViolation(exception);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The request is already gone, so there is no scope to resolve the detector from.
+            // The failure is treated as a fault rather than a conflict, which is the safe
+            // direction: the client is not told to retry something that will not succeed.
+            return false;
+        }
+    }
+
+    private static ApiErrorResponse Conflict(string message) => new()
+    {
+        Errors = [new ApiError { Field = "body", Code = ErrorCodes.Conflict, Message = message }]
+    };
 }
 
 /// <summary>

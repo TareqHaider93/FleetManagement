@@ -1,3 +1,4 @@
+using FleetManagement.Common;
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Trips;
 
@@ -65,7 +66,22 @@ public sealed class DriverResponse
 }
 
 /// <summary>The drivers of the caller's own company.</summary>
-public sealed class DriverListResponse
+/// <remarks>
+/// The list shape is <see cref="PageResult{T}"/>, which every list in the API uses.
+/// </remarks>
+public sealed class DriverListResponse : PageResult<DriverResponse>
 {
-    public required IReadOnlyList<DriverResponse> Items { get; init; }
+    /// <summary>Builds a page of drivers.</summary>
+    public static DriverListResponse From(
+        IReadOnlyList<DriverResponse> items,
+        int page,
+        int pageSize,
+        int totalCount) => new()
+    {
+        Items = items,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount,
+        TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
+    };
 }

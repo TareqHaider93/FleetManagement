@@ -90,9 +90,9 @@ public class RecordDocumentEndpointTests(ApiFactory factory) : IClassFixture<Api
         var list = await client.GetFromJsonAsync<TruckDocumentsResponse>(
             $"/api/v1/trucks/{truckId}/documents");
 
-        list!.Documents.Should().HaveCount(2);
-        list.Documents.Should().Contain(document => document.DocumentType == DocumentType.Registration);
-        list.Documents.Should().Contain(document => document.DocumentType == DocumentType.Insurance);
+        list!.Items.Should().HaveCount(2);
+        list.Items.Should().Contain(document => document.DocumentType == DocumentType.Registration);
+        list.Items.Should().Contain(document => document.DocumentType == DocumentType.Insurance);
     }
 
     // AC4.3 — a document with no expiry date is non-expiring, not expired.
@@ -199,8 +199,8 @@ public class RecordDocumentEndpointTests(ApiFactory factory) : IClassFixture<Api
         var list = await client.GetFromJsonAsync<TruckDocumentsResponse>(
             $"/api/v1/trucks/{truckId}/documents");
 
-        list!.Documents.Should().ContainSingle();
-        list.Documents[0].Number.Should().Be("DL-2026-0001");
+        list!.Items.Should().ContainSingle();
+        list.Items[0].Number.Should().Be("DL-2026-0001");
     }
 
     // Only the HR officer records a document.

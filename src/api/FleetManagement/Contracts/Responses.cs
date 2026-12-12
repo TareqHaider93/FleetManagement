@@ -1,3 +1,5 @@
+using FleetManagement.Common;
+
 namespace FleetManagement.Contracts;
 
 /// <summary>The caller's own company.</summary>
@@ -27,7 +29,23 @@ public sealed class UserResponse
 }
 
 /// <summary>A list of users, scoped to the caller's company.</summary>
-public sealed class UserListResponse
+/// <remarks>
+/// The list shape is <see cref="PageResult{T}"/>, which every list in the API uses. There is
+/// one shape in the system, so a client that has read one list has read them all.
+/// </remarks>
+public sealed class UserListResponse : PageResult<UserResponse>
 {
-    public required IReadOnlyList<UserResponse> Items { get; init; }
+    /// <summary>Builds a page of users.</summary>
+    public static UserListResponse From(
+        IReadOnlyList<UserResponse> items,
+        int page,
+        int pageSize,
+        int totalCount) => new()
+    {
+        Items = items,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount,
+        TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
+    };
 }

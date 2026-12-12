@@ -217,8 +217,8 @@ public class LetterTemplateEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var body = await response.Content.ReadFromJsonAsync<LetterTemplateListResponse>();
 
-        body!.Templates.Should().Contain(template => template.Id == mine);
-        body.Templates.Should().NotContain(template => template.Id == theirs);
+        body!.Items.Should().Contain(template => template.Id == mine);
+        body.Items.Should().NotContain(template => template.Id == theirs);
     }
 
     // A driver may not write a template — the wording is HR's business.

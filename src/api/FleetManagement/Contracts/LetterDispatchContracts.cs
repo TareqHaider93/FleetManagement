@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using FleetManagement.Common;
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Letters;
 
@@ -129,18 +130,24 @@ public sealed record DryRunLetterResponse
 /// <summary>
 /// The letters of the caller's own company.
 /// </summary>
-public sealed record LetterListResponse
+/// <remarks>
+/// The list shape is <see cref="PageResult{T}"/>, which every list in the API uses.
+/// </remarks>
+public sealed class LetterListResponse : PageResult<LetterResponse>
 {
-    public required IReadOnlyList<LetterResponse> Letters { get; init; }
-
-    /// <summary>The page this is, one-based.</summary>
-    public required int Page { get; init; }
-
-    /// <summary>How many letters the page holds.</summary>
-    public required int PageSize { get; init; }
-
-    /// <summary>How many letters the filters matched in total, across every page.</summary>
-    public required int TotalCount { get; init; }
+    /// <summary>Builds a page of letters.</summary>
+    public static LetterListResponse From(
+        IReadOnlyList<LetterResponse> items,
+        int page,
+        int pageSize,
+        int totalCount) => new()
+    {
+        Items = items,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount,
+        TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
+    };
 }
 
 /// <summary>

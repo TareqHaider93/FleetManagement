@@ -457,8 +457,8 @@ public class LetterRuleEndpointTests(ApiFactory factory) : IClassFixture<ApiFact
 
         var body = await response.Content.ReadFromJsonAsync<LetterRuleListResponse>();
 
-        body!.Rules.Should().Contain(rule => rule.Id == mine);
-        body.Rules.Should().NotContain(rule => rule.Id == theirs);
+        body!.Items.Should().Contain(rule => rule.Id == mine);
+        body.Items.Should().NotContain(rule => rule.Id == theirs);
     }
 
     // A driver may not write a rule — the wording is HR's business.

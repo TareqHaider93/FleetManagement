@@ -1,3 +1,4 @@
+using FleetManagement.Common;
 using FleetManagement.Domain.Fleet;
 
 namespace FleetManagement.Contracts;
@@ -53,7 +54,11 @@ public sealed class ExpiredDocumentResponse
 /// <summary>
 /// A truck's documents and their expiry status.
 /// </summary>
-public sealed class TruckDocumentsResponse
+/// <remarks>
+/// The paging block is the same one every list carries — <see cref="PageResult{T}"/> — so a
+/// list with context is still one list shape. The three extra fields ride alongside it.
+/// </remarks>
+public sealed class TruckDocumentsResponse : PageResult<TruckDocumentResponse>
 {
     public required int TruckId { get; init; }
 
@@ -64,8 +69,6 @@ public sealed class TruckDocumentsResponse
     /// the server's timezone.
     /// </summary>
     public required DateOnly TodayInDhaka { get; init; }
-
-    public required IReadOnlyList<TruckDocumentResponse> Documents { get; init; }
 
     /// <summary>The expired documents, named.</summary>
     public required IReadOnlyList<ExpiredDocumentResponse> ExpiredDocuments { get; init; }

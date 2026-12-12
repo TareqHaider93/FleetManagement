@@ -29,18 +29,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SignInResponse'
+              example:
+                token: <the JWT returned by this endpoint>
+                expiresAtUtc: '2026-12-12T09:30:00Z'
+                user:
+                  id: a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                  userName: acme.hr
+                  role: HrOfficer
+                  clientCompanyId: 1
+                  language: en
+                  isActive: true
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   /api/v1/companies/current:
     get:
       tags:
@@ -54,18 +74,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClientCompanyResponse'
+              example:
+                id: 1
+                name: Acme Logistics
+                nameBn: অ্যাকমি লজিস্টিকস
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   /api/v1/drivers:
     get:
       tags:
         - Drivers
-      summary: The drivers of the caller's own company.
+      summary: 'The drivers of the caller''s own company. Paged, sortable and filterable.'
       operationId: ListDrivers
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: direction
+          in: query
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
+        - name: truckId
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -73,18 +133,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DriverListResponse'
+              example:
+                items:
+                  - id: 41
+                    name: Rahim Uddin
+                    nameBn: রহিম উদ্দিন
+                    phone: '+8801711000001'
+                    preferredLanguage: Bn
+                    truckId: 12
+                    isActive: true
+                  - id: 42
+                    name: Karim Mia
+                    nameBn: করিম মিয়া
+                    phone: '+8801711000002'
+                    preferredLanguage: En
+                    truckId: 13
+                    isActive: true
+                page: 1
+                pageSize: 20
+                totalCount: 110
+                totalPages: 6
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   /health:
     get:
       tags:
@@ -111,35 +212,96 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterRuleResponse'
+              example:
+                id: 4
+                name: Insurance expiry warning
+                triggerType: InsuranceExpiring
+                thresholdDays: 14
+                severity: Warning
+                coolDownDays: 30
+                condition: { }
+                templateId: 8
+                templateName: Insurance expiry warning
+                status: draft
+                createdAtUtc: '2026-12-12T07:25:00Z'
+                activatedAtUtc: 
+                retiredAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
     get:
       tags:
         - Letter rules
       summary: The letter rules of the caller's own company.
       operationId: ListLetterRules
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: direction
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: triggerType
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -147,18 +309,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterRuleListResponse'
+              example:
+                items:
+                  - id: 3
+                    name: Licence expiry warning
+                    triggerType: LicenceExpiring
+                    thresholdDays: 30
+                    severity: Warning
+                    coolDownDays: 30
+                    condition: { }
+                    templateId: 7
+                    templateName: Licence expiry warning
+                    status: active
+                    createdAtUtc: '2026-12-02T05:10:00Z'
+                    activatedAtUtc: '2026-12-02T05:30:00Z'
+                    retiredAtUtc: 
+                page: 1
+                pageSize: 20
+                totalCount: 2
+                totalPages: 1
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/letter-rules/{ruleId}/activate':
     post:
       tags:
@@ -179,36 +370,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterRuleResponse'
+              example:
+                id: 4
+                name: Insurance expiry warning
+                triggerType: InsuranceExpiring
+                thresholdDays: 14
+                severity: Warning
+                coolDownDays: 30
+                condition: { }
+                templateId: 8
+                templateName: Insurance expiry warning
+                status: active
+                createdAtUtc: '2026-12-12T07:25:00Z'
+                activatedAtUtc: '2026-12-12T07:26:00Z'
+                retiredAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/letter-rules/{ruleId}':
     get:
       tags:
@@ -229,24 +459,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterRuleResponse'
+              example:
+                id: 3
+                name: Licence expiry warning
+                triggerType: LicenceExpiring
+                thresholdDays: 30
+                severity: Warning
+                coolDownDays: 30
+                condition: { }
+                templateId: 7
+                templateName: Licence expiry warning
+                status: active
+                createdAtUtc: '2026-12-02T05:10:00Z'
+                activatedAtUtc: '2026-12-02T05:30:00Z'
+                retiredAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   /api/v1/letter-templates:
     post:
       tags:
@@ -266,35 +525,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterTemplateResponse'
+              example:
+                id: 8
+                name: Insurance expiry warning
+                subjectEn: 'Your truck''s insurance expires on {{expiryDate}}'
+                subjectBn: 'আপনার ট্রাকের বীমা {{expiryDate}} তারিখে মেয়াদ শেষ হবে'
+                bodyEn: 'Dear {{name}}, the insurance for truck {{plateNumber}} expires on {{expiryDate}}. Please renew it with your insurer before the date.'
+                bodyBn: 'প্রিয় {{name}}, {{plateNumber}} ট্রাকের বীমা {{expiryDate}} তারিখে মেয়াদ শেষ হবে। দয়া করে তারিখের আগে আপনার বীমা কোম্পানির কাছে নবায়ন করুন।'
+                createdAtUtc: '2026-12-12T07:05:00Z'
+                updatedAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
     get:
       tags:
         - Letter templates
       summary: The letter templates of the caller's own company.
       operationId: ListLetterTemplates
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: direction
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -302,18 +609,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterTemplateListResponse'
+              example:
+                items:
+                  - id: 7
+                    name: Licence expiry warning
+                    subjectEn: 'Your driving licence expires on {{expiryDate}}'
+                    subjectBn: 'আপনার ড্রাইভিং লাইসেন্স {{expiryDate}} তারিখে মেয়াদ শেষ হবে'
+                    bodyEn: 'Dear {{name}}, your driving licence expires on {{expiryDate}}. Please renew it at the Dhaka Metropolitan Police office before the date.'
+                    bodyBn: 'প্রিয় {{name}}, আপনার ড্রাইভিং লাইসেন্স {{expiryDate}} তারিখে মেয়াদ শেষ হবে। দয়া করে তারিখের আগে ঢাকা মেট্রোপলিটন পুলিশ অফিসে নবায়ন করুন।'
+                    createdAtUtc: '2026-12-01T04:00:00Z'
+                    updatedAtUtc: 
+                page: 1
+                pageSize: 20
+                totalCount: 1
+                totalPages: 1
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/letter-templates/{templateId}':
     put:
       tags:
@@ -340,36 +671,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterTemplateResponse'
+              example:
+                id: 8
+                name: Insurance expiry warning
+                subjectEn: 'Your truck''s insurance expires on {{expiryDate}}'
+                subjectBn: 'আপনার ট্রাকের বীমা {{expiryDate}} তারিখে মেয়াদ শেষ হবে'
+                bodyEn: 'Dear {{name}}, the insurance for truck {{plateNumber}} expires on {{expiryDate}}. Please renew it with your insurer before the date.'
+                bodyBn: 'প্রিয় {{name}}, {{plateNumber}} ট্রাকের বীমা {{expiryDate}} তারিখে মেয়াদ শেষ হবে। দয়া করে তারিখের আগে আপনার বীমা কোম্পানির কাছে নবায়ন করুন।'
+                createdAtUtc: '2026-12-12T07:05:00Z'
+                updatedAtUtc: '2026-12-12T07:20:00Z'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
     get:
       tags:
         - Letter templates
@@ -389,24 +754,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterTemplateResponse'
+              example:
+                id: 7
+                name: Licence expiry warning
+                subjectEn: 'Your driving licence expires on {{expiryDate}}'
+                subjectBn: 'আপনার ড্রাইভিং লাইসেন্স {{expiryDate}} তারিখে মেয়াদ শেষ হবে'
+                bodyEn: 'Dear {{name}}, your driving licence expires on {{expiryDate}}. Please renew it at the Dhaka Metropolitan Police office before the date.'
+                bodyBn: 'প্রিয় {{name}}, আপনার ড্রাইভিং লাইসেন্স {{expiryDate}} তারিখে মেয়াদ শেষ হবে। দয়া করে তারিখের আগে ঢাকা মেট্রোপলিটন পুলিশ অফিসে নবায়ন করুন।'
+                createdAtUtc: '2026-12-01T04:00:00Z'
+                updatedAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/letter-rules/{ruleId}/run':
     post:
       tags:
@@ -431,36 +820,85 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DryRunResponse'
+              example:
+                ruleId: 3
+                mode: live
+                matchedDrivers: 2
+                sent: 1
+                suppressed: 1
+                failed: 0
+                letters:
+                  - id: 501
+                    driverId: 41
+                    driverName: Rahim Uddin
+                    templateId: 7
+                    language: bn
+                    status: sent
+                    suppressionReason: 
+                    sentAtUtc: '2026-12-12T08:00:00Z'
+                  - id: 502
+                    driverId: 42
+                    driverName: Karim Mia
+                    templateId: 7
+                    language: en
+                    status: suppressed
+                    suppressionReason: Sent 12 days ago; the cool-down is 30 days.
+                    sentAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   /api/v1/letters:
     get:
       tags:
@@ -492,6 +930,14 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: direction
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -499,24 +945,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LetterListResponse'
+              example:
+                items:
+                  - id: 501
+                    driverId: 41
+                    ruleId: 3
+                    templateId: 7
+                    language: bn
+                    status: sent
+                    suppressionReason: 
+                    sentAtUtc: '2026-12-12T08:00:00Z'
+                    createdAtUtc: '2026-12-12T07:59:58Z'
+                  - id: 502
+                    driverId: 42
+                    ruleId: 3
+                    templateId: 7
+                    language: en
+                    status: suppressed
+                    suppressionReason: Sent 12 days ago; the cool-down is 30 days.
+                    sentAtUtc: 
+                    createdAtUtc: '2026-12-12T07:59:58Z'
+                page: 1
+                pageSize: 20
+                totalCount: 2
+                totalPages: 1
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   /api/v1/mobile/v1/trips:
     post:
       tags:
@@ -536,42 +1021,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TripResponse'
+              example:
+                id: 902
+                truckId: 12
+                driverId: 41
+                origin: Dhaka Depot
+                destination: Chattogram Port
+                status: Assigned
+                idempotencyKey: phone-2026-12-12-8f2c1a
+                createdAtUtc: '2026-12-12T06:15:00Z'
+                startedAtUtc: 
         '201':
           description: Created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TripResponse'
+              example:
+                id: 902
+                truckId: 12
+                driverId: 41
+                origin: Dhaka Depot
+                destination: Chattogram Port
+                status: Assigned
+                idempotencyKey: phone-2026-12-12-8f2c1a
+                createdAtUtc: '2026-12-12T06:15:00Z'
+                startedAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/mobile/v1/trips/{tripId}/start':
     post:
       tags:
@@ -592,30 +1122,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TripResponse'
+              example:
+                id: 902
+                truckId: 12
+                driverId: 41
+                origin: Dhaka Depot
+                destination: Chattogram Port
+                status: InProgress
+                idempotencyKey: phone-2026-12-12-8f2c1a
+                createdAtUtc: '2026-12-12T06:15:00Z'
+                startedAtUtc: '2026-12-12T08:40:00Z'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/trips/{tripId}':
     get:
       tags:
@@ -636,24 +1196,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TripResponse'
+              example:
+                id: 902
+                truckId: 12
+                driverId: 41
+                origin: Dhaka Depot
+                destination: Chattogram Port
+                status: Assigned
+                idempotencyKey: phone-2026-12-12-8f2c1a
+                createdAtUtc: '2026-12-12T06:15:00Z'
+                startedAtUtc: 
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/trucks/{truckId}/documents':
     get:
       tags:
@@ -667,6 +1252,32 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: direction
+          in: query
+          schema:
+            type: string
+        - name: documentType
+          in: query
+          schema:
+            type: string
+        - name: isExpired
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -674,24 +1285,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TruckDocumentsResponse'
+              example:
+                items:
+                  - id: 1
+                    documentType: Licence
+                    number: DL-2026-0001
+                    expiryDate: '2027-03-31'
+                    isExpired: false
+                    isNonExpiring: false
+                    issuedBy: Dhaka Metropolitan Police
+                  - id: 2
+                    documentType: Registration
+                    number: REG-2026-0044
+                    expiryDate: '2026-11-30'
+                    isExpired: true
+                    isNonExpiring: false
+                    issuedBy: Bangladesh Road Transport Authority
+                page: 1
+                pageSize: 20
+                totalCount: 3
+                totalPages: 1
+                truckId: 12
+                plateNumber: Dhaka-Metro-ga-11-7788
+                todayInDhaka: '2026-12-12'
+                expiredDocuments:
+                  - documentType: Registration
+                    number: REG-2026-0044
+                    expiryDate: '2026-11-30'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
     post:
       tags:
         - Trucks
@@ -717,42 +1370,102 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TruckDocumentResponse'
+              example:
+                id: 3
+                documentType: Insurance
+                number: INS-2026-0120
+                expiryDate: '2027-06-30'
+                isExpired: false
+                isNonExpiring: false
+                issuedBy: Sadris Insurance Company Limited
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '422':
           description: Unprocessable Content
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   /api/v1/users:
     get:
       tags:
         - Users
-      summary: The users of the caller's own company.
+      summary: 'The users of the caller''s own company. Paged, sortable and filterable.'
       operationId: ListUsers
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: direction
+          in: query
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -760,18 +1473,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserListResponse'
+              example:
+                items:
+                  - id: a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                    userName: acme.hr
+                    role: HrOfficer
+                    clientCompanyId: 1
+                    language: en
+                    isActive: true
+                  - id: b7e4d1a9-2c3d-4e5f-9a8b-7c6d5e4f3a2b
+                    userName: acme.driver1
+                    role: Driver
+                    clientCompanyId: 1
+                    language: bn
+                    isActive: true
+                page: 1
+                pageSize: 20
+                totalCount: 4
+                totalPages: 1
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
   '/api/v1/users/{id}':
     get:
       tags:
@@ -791,24 +1543,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserResponse'
+              example:
+                id: a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                userName: acme.hr
+                role: HrOfficer
+                clientCompanyId: 1
+                language: en
+                isActive: true
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                errors:
+                  - field: name
+                    code: required
+                    message: The rule name is required.
 components:
   schemas:
     ApiError:
@@ -887,6 +1661,10 @@ components:
     DriverListResponse:
       required:
         - items
+        - page
+        - pageSize
+        - totalCount
+        - totalPages
       type: object
       properties:
         items:
@@ -894,6 +1672,18 @@ components:
           items:
             $ref: '#/components/schemas/DriverResponse'
           nullable: true
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
       additionalProperties: false
     DriverResponse:
       required:
@@ -1013,13 +1803,14 @@ components:
       additionalProperties: false
     LetterListResponse:
       required:
-        - letters
+        - items
         - page
         - pageSize
         - totalCount
+        - totalPages
       type: object
       properties:
-        letters:
+        items:
           type: array
           items:
             $ref: '#/components/schemas/LetterResponse'
@@ -1031,6 +1822,9 @@ components:
           type: integer
           format: int32
         totalCount:
+          type: integer
+          format: int32
+        totalPages:
           type: integer
           format: int32
       additionalProperties: false
@@ -1075,14 +1869,30 @@ components:
       additionalProperties: false
     LetterRuleListResponse:
       required:
-        - rules
+        - items
+        - page
+        - pageSize
+        - totalCount
+        - totalPages
       type: object
       properties:
-        rules:
+        items:
           type: array
           items:
             $ref: '#/components/schemas/LetterRuleResponse'
           nullable: true
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
       additionalProperties: false
     LetterRuleRequest:
       type: object
@@ -1164,14 +1974,30 @@ components:
       additionalProperties: false
     LetterTemplateListResponse:
       required:
-        - templates
+        - items
+        - page
+        - pageSize
+        - totalCount
+        - totalPages
       type: object
       properties:
-        templates:
+        items:
           type: array
           items:
             $ref: '#/components/schemas/LetterTemplateResponse'
           nullable: true
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
       additionalProperties: false
     LetterTemplateRequest:
       required:
@@ -1383,13 +2209,34 @@ components:
       additionalProperties: false
     TruckDocumentsResponse:
       required:
-        - documents
         - expiredDocuments
+        - items
+        - page
+        - pageSize
         - plateNumber
         - todayInDhaka
+        - totalCount
+        - totalPages
         - truckId
       type: object
       properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TruckDocumentResponse'
+          nullable: true
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
         truckId:
           type: integer
           format: int32
@@ -1399,11 +2246,6 @@ components:
         todayInDhaka:
           type: string
           format: date
-        documents:
-          type: array
-          items:
-            $ref: '#/components/schemas/TruckDocumentResponse'
-          nullable: true
         expiredDocuments:
           type: array
           items:
@@ -1413,6 +2255,10 @@ components:
     UserListResponse:
       required:
         - items
+        - page
+        - pageSize
+        - totalCount
+        - totalPages
       type: object
       properties:
         items:
@@ -1420,6 +2266,18 @@ components:
           items:
             $ref: '#/components/schemas/UserResponse'
           nullable: true
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
       additionalProperties: false
     UserResponse:
       required:

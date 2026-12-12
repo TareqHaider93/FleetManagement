@@ -1,3 +1,5 @@
+using FleetManagement.Common;
+
 namespace FleetManagement.Contracts;
 
 /// <summary>
@@ -45,7 +47,22 @@ public sealed class LetterTemplateResponse
 }
 
 /// <summary>A company's templates.</summary>
-public sealed class LetterTemplateListResponse
+/// <remarks>
+/// The list shape is <see cref="PageResult{T}"/>, which every list in the API uses.
+/// </remarks>
+public sealed class LetterTemplateListResponse : PageResult<LetterTemplateResponse>
 {
-    public required IReadOnlyList<LetterTemplateResponse> Templates { get; init; }
+    /// <summary>Builds a page of templates.</summary>
+    public static LetterTemplateListResponse From(
+        IReadOnlyList<LetterTemplateResponse> items,
+        int page,
+        int pageSize,
+        int totalCount) => new()
+    {
+        Items = items,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount,
+        TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
+    };
 }

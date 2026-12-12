@@ -47,9 +47,9 @@ public class ExpiryStatusEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         var body = await client.GetFromJsonAsync<TruckDocumentsResponse>(
             $"/api/v1/trucks/{truckId}/documents");
 
-        body!.Documents.Should().ContainSingle();
-        body.Documents[0].IsExpired.Should().BeFalse();
-        body.Documents[0].ExpiryDate.Should().Be(today);
+        body!.Items.Should().ContainSingle();
+        body.Items[0].IsExpired.Should().BeFalse();
+        body.Items[0].ExpiryDate.Should().Be(today);
         body.ExpiredDocuments.Should().BeEmpty();
     }
 
@@ -66,8 +66,8 @@ public class ExpiryStatusEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         var body = await client.GetFromJsonAsync<TruckDocumentsResponse>(
             $"/api/v1/trucks/{truckId}/documents");
 
-        body!.Documents.Should().ContainSingle();
-        body.Documents[0].IsExpired.Should().BeTrue();
+        body!.Items.Should().ContainSingle();
+        body.Items[0].IsExpired.Should().BeTrue();
 
         body.ExpiredDocuments.Should().ContainSingle();
         body.ExpiredDocuments[0].DocumentType.Should().Be(DocumentType.Licence);
@@ -95,8 +95,8 @@ public class ExpiryStatusEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         body.ExpiredDocuments.Should().Contain(expired => expired.DocumentType == DocumentType.Insurance && expired.Number == "INS-2025-0005");
 
         // The valid registration is still listed, and still valid.
-        body.Documents.Should().HaveCount(3);
-        body.Documents.Should().Contain(document => document.DocumentType == DocumentType.Registration && !document.IsExpired);
+        body.Items.Should().HaveCount(3);
+        body.Items.Should().Contain(document => document.DocumentType == DocumentType.Registration && !document.IsExpired);
     }
 
     // AC5.3 — the comparison uses the server's Dhaka date, never UTC. The same document is
@@ -119,7 +119,7 @@ public class ExpiryStatusEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         var beforeMidnight = await client.GetFromJsonAsync<TruckDocumentsResponse>(
             $"/api/v1/trucks/{truckId}/documents");
 
-        beforeMidnight!.Documents[0].IsExpired.Should().BeFalse();
+        beforeMidnight!.Items[0].IsExpired.Should().BeFalse();
         beforeMidnight.TodayInDhaka.Should().Be(expiryDate);
 
         // 00:01 in Dhaka the next day. In UTC this is 18:01 the evening before.
@@ -127,7 +127,7 @@ public class ExpiryStatusEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         var afterMidnight = await client.GetFromJsonAsync<TruckDocumentsResponse>(
             $"/api/v1/trucks/{truckId}/documents");
 
-        afterMidnight!.Documents[0].IsExpired.Should().BeTrue();
+        afterMidnight!.Items[0].IsExpired.Should().BeTrue();
         afterMidnight.TodayInDhaka.Should().Be(expiryDate.AddDays(1));
         afterMidnight.ExpiredDocuments.Should().ContainSingle();
     }
@@ -157,7 +157,7 @@ public class ExpiryStatusEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
             $"/api/v1/trucks/{truckId}/documents");
 
         body!.TodayInDhaka.Should().Be(dhakaDate);
-        body.Documents[0].IsExpired.Should().BeFalse();
+        body.Items[0].IsExpired.Should().BeFalse();
     }
 
     /// <summary>

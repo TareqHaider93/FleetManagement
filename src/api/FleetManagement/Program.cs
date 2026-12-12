@@ -153,6 +153,11 @@ builder.Services.AddSwaggerGen(options =>
             Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "bearer" }
         }] = Array.Empty<string>()
     });
+
+    // The worked examples are attached by an operation filter rather than generated from the
+    // schema. A generated example is a schema echo; it shows the shape of a value without
+    // showing what a value looks like.
+    options.OperationFilter<OpenApiOperationFilter>();
 });
 
 builder.Services.AddScoped<JwtTokenService>();
