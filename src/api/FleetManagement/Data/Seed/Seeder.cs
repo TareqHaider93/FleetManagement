@@ -35,6 +35,7 @@ public sealed class Seeder(
         await SeedLetterRulesAsync(cancellationToken);
         await SeedLettersAsync(cancellationToken);
         await SeedLetterDeliveryAttemptsAsync(cancellationToken);
+        await SeedRuleRunsAsync(cancellationToken);
     }
 
     private async Task SeedCompaniesAsync(CancellationToken cancellationToken)
@@ -500,6 +501,55 @@ public sealed class Seeder(
                 seed.AttemptNumber,
                 seed.LetterId,
                 seed.Outcome);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the rule runs. One per mode, on the same rule.
+    /// </summary>
+    /// <remarks>
+    /// The dry run is the point. It has the same match and the same suppression as the live run
+    /// beside it, and **nothing sent** — so the trace of a dry run, and the fact that it sent
+    /// nothing, are visible in the running system and not only in a test.
+    ///
+    /// The trace holds counts. There is no name, no subject and no body in it, so there is
+    /// nothing here to log either.
+    /// </remarks>
+    private async Task SeedRuleRunsAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.RuleRuns)
+        {
+            var existing = await db.RuleRuns
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            var startedAt = clock.UtcNow.AddDays(seed.OffsetDays);
+
+            db.RuleRuns.Add(new RuleRun
+            {
+                Id = seed.Id,
+                ClientCompanyId = seed.ClientCompanyId,
+                RuleId = seed.RuleId,
+                Mode = seed.Mode,
+                StartedAtUtc = startedAt,
+                CompletedAtUtc = startedAt,
+                MatchedCount = seed.MatchedCount,
+                SentCount = seed.SentCount,
+                SuppressedCount = seed.SuppressedCount,
+                FailedCount = seed.FailedCount
+            });
+
+            logger.LogInformation(
+                "Seeded a {Mode} rule run {RuleRunId} for rule {RuleId}",
+                seed.Mode,
+                seed.Id,
+                seed.RuleId);
         }
 
         await db.SaveChangesAsync(cancellationToken);

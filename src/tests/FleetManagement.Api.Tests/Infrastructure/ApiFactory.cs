@@ -467,7 +467,8 @@ public class ApiFactory : WebApplicationFactory<Program>
         PreferredLanguage language,
         LetterStatus status,
         DateTime? sentAtUtc = null,
-        DateTime? createdAtUtc = null)
+        DateTime? createdAtUtc = null,
+        string? suppressionReason = null)
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
@@ -490,6 +491,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             Subject = "Subject",
             Body = "Body",
             Status = status,
+            SuppressionReason = suppressionReason,
             SentAtUtc = status == LetterStatus.Sent ? sentAtUtc ?? created : null,
             CreatedAtUtc = created
         });

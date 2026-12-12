@@ -34,6 +34,8 @@ public class FleetDbContext(DbContextOptions<FleetDbContext> options)
 
     public DbSet<LetterDeliveryAttempt> LetterDeliveryAttempts => Set<LetterDeliveryAttempt>();
 
+    public DbSet<RuleRun> RuleRuns => Set<RuleRun>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

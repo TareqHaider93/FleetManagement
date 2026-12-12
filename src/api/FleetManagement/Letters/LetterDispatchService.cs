@@ -20,6 +20,9 @@ public sealed record LetterRunResult
 {
     public required int RuleId { get; init; }
 
+    /// <summary>Which kind of run this was.</summary>
+    public required RunMode Mode { get; init; }
+
     public required int MatchedDrivers { get; init; }
 
     public required int Sent { get; init; }
@@ -51,6 +54,60 @@ public sealed record LetterOutcome
     public string? SuppressionReason { get; init; }
 
     public DateTime? SentAtUtc { get; init; }
+}
+
+/// <summary>
+/// What a dry run *would* have done with one letter.
+/// </summary>
+/// <remarks>
+/// This is a **different vocabulary** from <see cref="LetterStatus"/>, and deliberately so.
+/// No letter row exists for a dry run, so `sent` would be a lie and `suppressed` would suggest
+/// a letter that existed and was held back. `wouldSend` and `wouldSuppress` are honest about
+/// the fact that nothing was recorded.
+/// </remarks>
+public sealed record DryRunLetter
+{
+    public required int DriverId { get; init; }
+
+    public required string DriverName { get; init; }
+
+    public required int TemplateId { get; init; }
+
+    public required PreferredLanguage Language { get; init; }
+
+    /// <summary>Either <see cref="DryRunStatus.WouldSend"/> or <see cref="DryRunStatus.WouldSuppress"/>.</summary>
+    public required DryRunStatus Status { get; init; }
+
+    /// <summary>The rendered subject, when the letter would have been sent.</summary>
+    public string? Subject { get; init; }
+
+    /// <summary>The rendered body, when the letter would have been sent.</summary>
+    public string? Body { get; init; }
+
+    /// <summary>Why a live run would have held the letter back, when it would have.</summary>
+    public string? SuppressionReason { get; init; }
+}
+
+/// <summary>
+/// The outcome of a dry run.
+/// </summary>
+/// <remarks>
+/// A dry run's counts are honest. `Sent` is zero because nothing was sent, and `Failed` is
+/// zero because the transport was never called — not because anything failed.
+/// </remarks>
+public sealed record DryRunResult
+{
+    public required int RuleId { get; init; }
+
+    public required int MatchedDrivers { get; init; }
+
+    public required int Sent { get; init; }
+
+    public required int Suppressed { get; init; }
+
+    public required int Failed { get; init; }
+
+    public required IReadOnlyList<DryRunLetter> Letters { get; init; }
 }
 
 /// <summary>
@@ -95,6 +152,112 @@ public sealed class LetterDispatchService(
     public async Task<LetterRunResult> RunAsync(
         TenantScope scope,
         int ruleId,
+        CancellationToken cancellationToken)
+    {
+        var prepared = await PrepareAsync(scope, ruleId, RunMode.Live, cancellationToken);
+
+        var outcomes = new List<LetterOutcome>(prepared.Matches.Count);
+
+        foreach (var match in prepared.Matches)
+        {
+            outcomes.Add(await DispatchOneAsync(scope, prepared.Rule, prepared.Template, match, cancellationToken));
+        }
+
+        var result = new LetterRunResult
+        {
+            RuleId = prepared.Rule.Id,
+            Mode = RunMode.Live,
+            MatchedDrivers = prepared.Matches.Count,
+            Sent = outcomes.Count(outcome => outcome.Status == LetterStatus.Sent),
+            Suppressed = outcomes.Count(outcome => outcome.Status == LetterStatus.Suppressed),
+            Failed = outcomes.Count(outcome => outcome.Status == LetterStatus.Failed),
+            Letters = outcomes
+        };
+
+        await CompleteTraceAsync(scope, prepared.RunId, result.MatchedDrivers, result.Sent, result.Suppressed, result.Failed, cancellationToken);
+
+        // The identifiers and the counts are logged. The driver's name, the subject and the body
+        // are not — a log is read over a shoulder.
+        logger.LogInformation(
+            "Ran letter rule {RuleId}: {MatchedDrivers} matched, {SentCount} sent, {SuppressedCount} suppressed, {FailedCount} failed",
+            result.RuleId,
+            result.MatchedDrivers,
+            result.Sent,
+            result.Suppressed,
+            result.Failed);
+
+        return result;
+    }
+
+    /// <summary>
+    /// Runs the rule and reports what it would have done, without sending anything.
+    /// </summary>
+    /// <remarks>
+    /// The dry run is **the same code path with a mode**. The evaluator, the cool-down guard and
+    /// the renderer are called identically in both modes, so the preview cannot drift from the
+    /// run it is previewing — and the preview is exactly what HR trusts.
+    ///
+    /// Three things do not happen here, and all three are the point:
+    ///
+    /// - The transport is **never reached**. Not disabled, not stubbed — the branch returns
+    ///   before the send.
+    /// - No <see cref="Letter"/> row is written. A letter row is a statement that a letter
+    ///   existed, and a dry run produces no such letter.
+    /// - The cool-down window does not move. The window opens only on a successful send, and a
+    ///   dry run has no successful send. It *reads* the window and reports what it would have
+    ///   suppressed.
+    /// </remarks>
+    public async Task<DryRunResult> DryRunAsync(
+        TenantScope scope,
+        int ruleId,
+        CancellationToken cancellationToken)
+    {
+        var prepared = await PrepareAsync(scope, ruleId, RunMode.Dry, cancellationToken);
+
+        var letters = new List<DryRunLetter>(prepared.Matches.Count);
+
+        foreach (var match in prepared.Matches)
+        {
+            letters.Add(await PreviewOneAsync(scope, prepared.Rule, prepared.Template, match, cancellationToken));
+        }
+
+        var result = new DryRunResult
+        {
+            RuleId = prepared.Rule.Id,
+            MatchedDrivers = prepared.Matches.Count,
+            // Nothing was sent and nothing could fail, so both counts are zero — because they
+            // are zero, not because anything went wrong.
+            Sent = 0,
+            Suppressed = letters.Count(letter => letter.Status == DryRunStatus.WouldSuppress),
+            Failed = 0,
+            Letters = letters
+        };
+
+        await CompleteTraceAsync(scope, prepared.RunId, result.MatchedDrivers, result.Sent, result.Suppressed, result.Failed, cancellationToken);
+
+        logger.LogInformation(
+            "Dry ran letter rule {RuleId}: {MatchedDrivers} matched, {WouldSend} would be sent, {WouldSuppress} would be suppressed",
+            result.RuleId,
+            result.MatchedDrivers,
+            letters.Count(letter => letter.Status == DryRunStatus.WouldSend),
+            result.Suppressed);
+
+        return result;
+    }
+
+    /// <summary>
+    /// Reads the rule, the template and the matches, and opens the trace.
+    /// </summary>
+    /// <remarks>
+    /// The trace row is written **before** the work starts, so a run that crashes the process
+    /// leaves a row with a start and no end. No transaction is held across the run: a run over
+    /// fifty drivers may take a second or two, and a transaction held across that is a
+    /// transaction held across a stall.
+    /// </remarks>
+    private async Task<PreparedRun> PrepareAsync(
+        TenantScope scope,
+        int ruleId,
+        RunMode mode,
         CancellationToken cancellationToken)
     {
         var rule = await db.LetterRules
@@ -155,47 +318,176 @@ public sealed class LetterDispatchService(
 
         var matches = RuleEvaluator.Match(rule, drivers, trucks, documents, clock.DhakaToday);
 
-        var outcomes = new List<LetterOutcome>(matches.Count);
+        var runId = await StartTraceAsync(scope, rule.Id, mode, cancellationToken);
 
-        foreach (var match in matches)
+        return new PreparedRun
         {
-            outcomes.Add(await DispatchOneAsync(scope, rule, template, match, cancellationToken));
-        }
+            Rule = rule,
+            Template = template,
+            Matches = matches,
+            RunId = runId
+        };
+    }
 
-        var result = new LetterRunResult
+    /// <summary>
+    /// Writes the trace row, at the start of the run.
+    /// </summary>
+    private async Task<int> StartTraceAsync(
+        TenantScope scope,
+        int ruleId,
+        RunMode mode,
+        CancellationToken cancellationToken)
+    {
+        var run = new RuleRun
         {
-            RuleId = rule.Id,
-            MatchedDrivers = matches.Count,
-            Sent = outcomes.Count(outcome => outcome.Status == LetterStatus.Sent),
-            Suppressed = outcomes.Count(outcome => outcome.Status == LetterStatus.Suppressed),
-            Failed = outcomes.Count(outcome => outcome.Status == LetterStatus.Failed),
-            Letters = outcomes
+            ClientCompanyId = scope.ClientCompanyId,
+            RuleId = ruleId,
+            Mode = mode,
+            StartedAtUtc = clock.UtcNow
         };
 
-        // The identifiers and the counts are logged. The driver's name, the subject and the body
-        // are not — a log is read over a shoulder.
-        logger.LogInformation(
-            "Ran letter rule {RuleId}: {MatchedDrivers} matched, {SentCount} sent, {SuppressedCount} suppressed, {FailedCount} failed",
-            result.RuleId,
-            result.MatchedDrivers,
-            result.Sent,
-            result.Suppressed,
-            result.Failed);
+        db.RuleRuns.Add(run);
+        await db.SaveChangesAsync(cancellationToken);
 
-        return result;
+        return run.Id;
+    }
+
+    /// <summary>
+    /// Completes the trace row with the counts.
+    /// </summary>
+    private async Task CompleteTraceAsync(
+        TenantScope scope,
+        int runId,
+        int matched,
+        int sent,
+        int suppressed,
+        int failed,
+        CancellationToken cancellationToken)
+    {
+        var run = await db.RuleRuns
+            .InScope(scope)
+            .FirstOrDefaultAsync(candidate => candidate.Id == runId, cancellationToken);
+
+        if (run is null)
+        {
+            return;
+        }
+
+        run.CompletedAtUtc = clock.UtcNow;
+        run.MatchedCount = matched;
+        run.SentCount = sent;
+        run.SuppressedCount = suppressed;
+        run.FailedCount = failed;
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// What one matched driver would have got, had this been a live run.
+    /// </summary>
+    /// <remarks>
+    /// The cool-down is read with the **same** arguments as a live run, so the same
+    /// <see cref="CoolDownGuard"/> decision comes back and the same reason is reported. The
+    /// difference is that nothing is written and nothing moves.
+    /// </remarks>
+    private async Task<DryRunLetter> PreviewOneAsync(
+        TenantScope scope,
+        LetterRule rule,
+        Domain.Letters.LetterTemplate template,
+        DriverMatch match,
+        CancellationToken cancellationToken)
+    {
+        var language = match.Driver.PreferredLanguage;
+
+        var lastSend = await LastSuccessfulSendAsync(scope, rule, match.Driver.Id, template.Id, language, cancellationToken);
+
+        var decision = CoolDownGuard.Check(rule.CoolDownDays, lastSend, clock.UtcNow);
+
+        if (!decision.MaySend)
+        {
+            return new DryRunLetter
+            {
+                DriverId = match.Driver.Id,
+                DriverName = match.Driver.Name,
+                TemplateId = template.Id,
+                Language = language,
+                Status = DryRunStatus.WouldSuppress,
+                SuppressionReason = decision.SuppressionReason
+            };
+        }
+
+        var rendered = LetterRenderer.Render(
+            template,
+            language,
+            LetterPlaceholders.Known,
+            LetterPlaceholders.ValuesFor(match.Driver, match.Truck, match.Document, language));
+
+        return new DryRunLetter
+        {
+            DriverId = match.Driver.Id,
+            DriverName = language == PreferredLanguage.Bn ? match.Driver.NameBn : match.Driver.Name,
+            TemplateId = template.Id,
+            Language = language,
+            Status = DryRunStatus.WouldSend,
+            Subject = rendered.Subject,
+            Body = rendered.Body
+        };
     }
 
     /// <summary>
     /// The letters of the caller's own company, newest first.
     /// </summary>
-    public async Task<IReadOnlyList<Letter>> ListAsync(
+    /// <summary>
+    /// The letters of the caller's own company, filtered and paged, newest first.
+    /// </summary>
+    /// <remarks>
+    /// The scope is applied in the data-access layer, so a query that forgot it could not be
+    /// written outside the scoped extension. The filters are applied on top of it and compose
+    /// with AND.
+    ///
+    /// The ordering is newest first, then by id descending. A log that returned letters in
+    /// insertion order would put today's letter last, which is the opposite of what a reader
+    /// wants.
+    /// </remarks>
+    public async Task<LetterLogPage> ListAsync(
         TenantScope scope,
-        CancellationToken cancellationToken) =>
-        await db.Letters
-            .InScope(scope)
+        LetterLogQuery query,
+        CancellationToken cancellationToken)
+    {
+        var letters = db.Letters.InScope(scope);
+
+        if (query.DriverId.HasValue)
+        {
+            letters = letters.Where(letter => letter.DriverId == query.DriverId.Value);
+        }
+
+        if (query.RuleId.HasValue)
+        {
+            letters = letters.Where(letter => letter.RuleId == query.RuleId.Value);
+        }
+
+        if (query.Status.HasValue)
+        {
+            letters = letters.Where(letter => letter.Status == query.Status.Value);
+        }
+
+        var totalCount = await letters.CountAsync(cancellationToken);
+
+        var page = await letters
             .OrderByDescending(letter => letter.CreatedAtUtc)
             .ThenByDescending(letter => letter.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .ToListAsync(cancellationToken);
+
+        return new LetterLogPage
+        {
+            Letters = page,
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount
+        };
+    }
 
     /// <summary>
     /// Handles one matched driver: the cool-down, then the render and the send.
@@ -456,4 +748,19 @@ public sealed class LetterDispatchService(
             .OrderByDescending(letter => letter.SentAtUtc)
             .Select(letter => letter.SentAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
+
+    /// <summary>
+    /// Everything a run needs, read once and shared by both modes.
+    /// </summary>
+    private sealed class PreparedRun
+    {
+        public required LetterRule Rule { get; init; }
+
+        public required Domain.Letters.LetterTemplate Template { get; init; }
+
+        public required IReadOnlyList<DriverMatch> Matches { get; init; }
+
+        /// <summary>The trace row's id, so the run can be completed when it is done.</summary>
+        public required int RunId { get; init; }
+    }
 }

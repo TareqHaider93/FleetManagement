@@ -421,6 +421,23 @@ public static class SeedData
         new(3, 1, DeliveryOutcome.Failed, "The mail transport refused the message.", -2),
         new(3, 2, DeliveryOutcome.Failed, "The mail transport refused the message.", -2)
     ];
+
+    /// <summary>
+    /// The seeded rule runs. One per mode, on the same rule.
+    /// </summary>
+    /// <remarks>
+    /// Run 2 is the point of the seed: **the same rule, the same counts, and nothing sent.** HR
+    /// can see in the running system that a dry run was traced and did not send.
+    /// </remarks>
+    public static readonly RuleRunSeed[] RuleRuns =
+    [
+        // A live run: three drivers matched, two letters went out, one was suppressed.
+        new(1, 1, 1, RunMode.Live, 3, 2, 1, 0, -1),
+
+        // The same rule, dry. The same match and the same suppression — and nothing sent,
+        // because the transport was never called.
+        new(2, 1, 1, RunMode.Dry, 3, 0, 1, 0, -1)
+    ];
 }
 
 public sealed record ClientCompanySeed(int Id, string Name, string NameBn);
@@ -552,5 +569,31 @@ public sealed record LetterDeliveryAttemptSeed(
     int AttemptNumber,
     DeliveryOutcome Outcome,
     string? ErrorMessage,
+    int OffsetDays);
+
+/// <summary>
+/// A seeded rule run — the trace of one execution of a rule.
+/// </summary>
+/// <param name="Id">The run's id.</param>
+/// <param name="ClientCompanyId">The company that owns the run.</param>
+/// <param name="RuleId">The rule that was run.</param>
+/// <param name="Mode">Which kind of run it was.</param>
+/// <param name="MatchedCount">How many drivers the rule matched.</param>
+/// <param name="SentCount">How many letters went out. Zero in a dry run.</param>
+/// <param name="SuppressedCount">How many the cool-down held back.</param>
+/// <param name="FailedCount">How many failed every attempt. Zero in a dry run.</param>
+/// <param name="OffsetDays">
+/// The start of the run, as an offset in days from the seeded day. The run ends on the same
+/// day, because the seeded run is a finished one.
+/// </param>
+public sealed record RuleRunSeed(
+    int Id,
+    int ClientCompanyId,
+    int RuleId,
+    RunMode Mode,
+    int MatchedCount,
+    int SentCount,
+    int SuppressedCount,
+    int FailedCount,
     int OffsetDays);
 
