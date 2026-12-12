@@ -48,18 +48,21 @@ public static class OpenApiExamples
     /// <summary>The worked examples, keyed by operation id.</summary>
     private static readonly Dictionary<string, string> Examples = new()
     {
+        ["Health"] = """
+            {
+              "status": "ok"
+            }
+            """,
+
         ["SignIn"] = """
             {
               "token": "<the JWT returned by this endpoint>",
+              "tokenType": "Bearer",
               "expiresAtUtc": "2026-12-12T09:30:00Z",
-              "user": {
-                "id": "a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
-                "userName": "acme.hr",
-                "role": "HrOfficer",
-                "clientCompanyId": 1,
-                "language": "en",
-                "isActive": true
-              }
+              "expiresAt": "2026-12-12T15:30:00Z",
+              "userId": "a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+              "clientCompanyId": 1,
+              "role": "HrOfficer"
             }
             """,
 

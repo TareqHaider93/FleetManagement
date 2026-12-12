@@ -121,7 +121,7 @@ public static class MobileTripEndpoints
         Destination = trip.Destination,
         Status = trip.Status,
         IdempotencyKey = trip.IdempotencyKey,
-        CreatedAtUtc = trip.CreatedAtUtc,
-        StartedAtUtc = trip.StartedAtUtc
+        CreatedAtUtc = SystemClock.AsUtc(trip.CreatedAtUtc),
+        StartedAtUtc = trip.StartedAtUtc is { } started ? SystemClock.AsUtc(started) : null
     };
 }

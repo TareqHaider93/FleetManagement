@@ -127,7 +127,7 @@ public static class LetterDispatchEndpoints
                     Language = LanguageName(letter.Language),
                     Status = StatusName(letter.Status),
                     SuppressionReason = letter.SuppressionReason,
-                    SentAtUtc = letter.SentAtUtc
+                    SentAtUtc = letter.SentAtUtc is { } sent ? SystemClock.AsUtc(sent) : null
                 })
                 .ToList()
         });
@@ -141,11 +141,16 @@ public static class LetterDispatchEndpoints
         int? pageSize,
         string? sortBy,
         string? direction,
+        HttpContext httpContext,
         IScopeAccessor scopeAccessor,
         LetterDispatchService service,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
+
+        PageQuery.RefuseUnknownQuery(
+            httpContext.Request.Query,
+            ["driverId", "ruleId", "status", "page", "pageSize", "sortBy", "direction"]);
 
         // The page is read by the shared helper, so a bad page is refused the same way
         // everywhere and the log's own order is declared rather than implied.
@@ -180,8 +185,8 @@ public static class LetterDispatchEndpoints
                 Language = LanguageName(letter.Language),
                 Status = StatusName(letter.Status),
                 SuppressionReason = letter.SuppressionReason,
-                SentAtUtc = letter.SentAtUtc,
-                CreatedAtUtc = letter.CreatedAtUtc
+                SentAtUtc = letter.SentAtUtc is { } sent ? SystemClock.AsUtc(sent) : null,
+                CreatedAtUtc = SystemClock.AsUtc(letter.CreatedAtUtc)
             })
             .ToList();
 

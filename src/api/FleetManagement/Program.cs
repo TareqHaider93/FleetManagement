@@ -2,6 +2,7 @@ using System.Text;
 using FleetManagement.Api;
 using FleetManagement.Auth;
 using FleetManagement.Common;
+using FleetManagement.Contracts;
 using FleetManagement.Data;
 using FleetManagement.Data.Seed;
 using FleetManagement.Domain.Tenancy;
@@ -193,9 +194,14 @@ if (app.Environment.IsDevelopment() || builder.Configuration.GetValue("Swagger:E
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
+// The health check is a documented operation like any other: it carries a name and a
+// summary, so a consumer can bind to it and the document describes it fully.
+app.MapGet("/health", () => Results.Ok(new HealthResponse { Status = "ok" }))
     .AllowAnonymous()
-    .WithTags("Health");
+    .WithTags("Health")
+    .WithName("Health")
+    .WithSummary("Whether the service is up. No token is needed.")
+    .Produces<HealthResponse>(StatusCodes.Status200OK);
 
 app.MapSignInEndpoints();
 app.MapCompanyEndpoints();

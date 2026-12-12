@@ -39,6 +39,24 @@ public sealed class SystemClock : IClock
         return TimeZoneInfo.ConvertTimeToUtc(unspecified, DhakaTimeZone);
     }
 
+    /// <summary>
+    /// A stored timestamp, marked as UTC.
+    /// </summary>
+    /// <remarks>
+    /// A timestamp that travels through the database comes back with its kind unspecified:
+    /// the column holds a wall-clock value, and only the column's name says what it means.
+    /// The serialiser reads an unspecified kind as a local time and writes it without the UTC
+    /// marker, so a client would read a UTC instant as if it were in the server's own zone.
+    /// Marking it here — at the boundary where a stored value becomes a response — is what
+    /// makes the field mean what its name says.
+    /// </remarks>
+    public static DateTime AsUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
+
     private static TimeZoneInfo ResolveDhakaTimeZone()
     {
         // Windows ships the zone under its IANA-compatible id only on recent builds, so the

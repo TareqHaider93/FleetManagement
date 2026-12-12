@@ -161,11 +161,11 @@ public class ExceptionPipelineTests
     /// The handler resolves the detector from the request's scope. This stub stands in for
     /// that scope in a unit test of the handler's own body, where no detector is needed.
     /// </remarks>
-    private sealed class StubScopeFactory : IServiceScopeFactory
+    private sealed class StubScopeFactory : Microsoft.Extensions.DependencyInjection.IServiceScopeFactory
     {
-        public IServiceScope CreateScope() => new StubScope();
+        public Microsoft.Extensions.DependencyInjection.IServiceScope CreateScope() => new StubScope();
 
-        private sealed class StubScope : IServiceScope
+        private sealed class StubScope : Microsoft.Extensions.DependencyInjection.IServiceScope
         {
             public IServiceProvider ServiceProvider { get; } = new EmptyServiceProvider();
 

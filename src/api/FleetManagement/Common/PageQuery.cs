@@ -61,7 +61,7 @@ public static class PageQuery
         {
             throw Invalid(
                 "sortBy",
-                $"The sort field must be one of {Quote(allowedSorts)}.");
+                $"The sort field '{resolvedSort}' is not one this list accepts. It must be one of {Quote(allowedSorts)}.");
         }
 
         return new PageRequest
@@ -193,6 +193,39 @@ public static class PageQuery
             .ToListAsync(cancellationToken);
 
         return PageResult<T>.Of(items, request.Page, request.PageSize, totalCount);
+    }
+
+    /// <summary>
+    /// Refuses a query parameter the endpoint does not declare.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A list endpoint binds the parameters it declares and ignores the rest. That is a
+    /// reasonable default for a framework and a poor one for a contract: a caller who
+    /// writes <c>?nickname=Rahim</c> and gets a list of everybody has been told a lie by
+    /// omission, and cannot tell it apart from a filter that matched nothing.
+    /// </para>
+    /// <para>
+    /// So an undeclared parameter is refused and **named**, in the same shape as every other
+    /// validation failure. "No results" and "your filter was garbage" are different answers,
+    /// and only one of them is true.
+    /// </para>
+    /// </remarks>
+    /// <param name="query">The request's query parameters.</param>
+    /// <param name="declared">The names the endpoint accepts.</param>
+    public static void RefuseUnknownQuery(
+        IEnumerable<KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues>> query,
+        IReadOnlyCollection<string> declared)
+    {
+        foreach (var (name, _) in query)
+        {
+            if (!declared.Contains(name, StringComparer.Ordinal))
+            {
+                throw Invalid(
+                    name,
+                    $"The parameter '{name}' is not one this endpoint accepts.");
+            }
+        }
     }
 
     private static ApiException Invalid(string field, string message)

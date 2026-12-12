@@ -12,6 +12,19 @@ public sealed class ClientCompanyResponse
     public required string NameBn { get; init; }
 }
 
+/// <summary>
+/// What the health check answers with.
+/// </summary>
+/// <remarks>
+/// The type is declared rather than left anonymous, so the document describes the health
+/// check the way it describes every other operation.
+/// </remarks>
+public sealed class HealthResponse
+{
+    /// <summary>The state of the service.</summary>
+    public required string Status { get; init; }
+}
+
 /// <summary>A user, as the API returns one. Never carries the password hash.</summary>
 public sealed class UserResponse
 {
@@ -41,11 +54,11 @@ public sealed class UserListResponse : PageResult<UserResponse>
         int page,
         int pageSize,
         int totalCount) => new()
-    {
-        Items = items,
-        Page = page,
-        PageSize = pageSize,
-        TotalCount = totalCount,
-        TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
-    };
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
+        };
 }

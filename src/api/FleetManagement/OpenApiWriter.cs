@@ -68,7 +68,7 @@ public static class OpenApiWriter
     /// Walks up from the running assembly to the repository root, so the document lands in the
     /// same place whether the command runs from the project folder or the repository root.
     /// </summary>
-    internal static string ResolveDocumentPath()
+    public static string ResolveDocumentPath()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
 

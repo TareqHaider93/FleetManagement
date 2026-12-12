@@ -204,11 +204,16 @@ public static class LetterTemplateEndpoints
         int? pageSize,
         string? sortBy,
         string? direction,
+        HttpContext httpContext,
         IScopeAccessor scopeAccessor,
         FleetDbContext db,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
+
+        PageQuery.RefuseUnknownQuery(
+            httpContext.Request.Query,
+            ["page", "pageSize", "sortBy", "direction"]);
 
         var request = PageQuery.Read(page, pageSize, sortBy, direction, TemplateSorts.Names);
 
@@ -293,7 +298,7 @@ public static class LetterTemplateEndpoints
         SubjectBn = template.SubjectBn,
         BodyEn = template.BodyEn,
         BodyBn = template.BodyBn,
-        CreatedAtUtc = template.CreatedAtUtc,
-        UpdatedAtUtc = template.UpdatedAtUtc
+        CreatedAtUtc = SystemClock.AsUtc(template.CreatedAtUtc),
+        UpdatedAtUtc = template.UpdatedAtUtc is { } updated ? SystemClock.AsUtc(updated) : null
     };
 }

@@ -1,4 +1,6 @@
+using FleetManagement.Api.Tests.Infrastructure;
 using FleetManagement.Common;
+using FleetManagement.Trips;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -155,13 +157,49 @@ public class ApiErrorContractTests
         body.Errors[0].Code.Should().Be(ErrorCodes.Conflict);
     }
 
+    // ADR 0011 — a uniqueness violation is a conflict the client can act on; every other
+    // database failure is the server's own fault. Answering a deadlock with a 409 would send
+    // the operator after a phantom concurrency problem while the real fault goes unreported.
     [Fact]
     public void a_failed_save_becomes_a_409()
     {
-        var (statusCode, body) = ApiExceptionHandler.Translate(new DbUpdateException("failed"));
+        var scopeFactory = new StubScopeFactory(new Dictionary<Type, object>
+        {
+            [typeof(IUniqueViolationDetector)] = new AlwaysUniqueViolationDetector()
+        });
+
+        var (statusCode, body) = ApiExceptionHandler.Translate(
+            new DbUpdateException("failed"), scopeFactory);
 
         statusCode.Should().Be(409);
         body.Errors[0].Code.Should().Be(ErrorCodes.Conflict);
+    }
+
+    [Fact]
+    public void a_database_fault_that_is_not_a_uniqueness_violation_becomes_a_500()
+    {
+        var scopeFactory = new StubScopeFactory(new Dictionary<Type, object>
+        {
+            [typeof(IUniqueViolationDetector)] = new NeverUniqueViolationDetector()
+        });
+
+        var (statusCode, body) = ApiExceptionHandler.Translate(
+            new DbUpdateException("failed"), scopeFactory);
+
+        statusCode.Should().Be(500);
+        body.Errors[0].Code.Should().Be(ErrorCodes.Internal);
+    }
+
+    /// <summary>A detector that always says yes.</summary>
+    private sealed class AlwaysUniqueViolationDetector : IUniqueViolationDetector
+    {
+        public bool IsUniqueViolation(Exception exception) => true;
+    }
+
+    /// <summary>A detector that always says no.</summary>
+    private sealed class NeverUniqueViolationDetector : IUniqueViolationDetector
+    {
+        public bool IsUniqueViolation(Exception exception) => false;
     }
 
     [Fact]

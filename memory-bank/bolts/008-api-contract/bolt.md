@@ -72,8 +72,8 @@ acceptance criteria.
 - [x] **1. model**: Complete → ddd-01-domain-model.md
 - [x] **2. design**: Complete → ddd-02-technical-design.md
 - [x] **3. adr**: Complete → ADR 0011
-- [ ] **4. implement**: Pending → src/api/
-- [ ] **5. test**: Pending → ddd-03-test-report.md
+- [x] **4. implement**: Complete → src/api/
+- [x] **5. test**: Complete → ddd-03-test-report.md
 
 ## Dependencies
 

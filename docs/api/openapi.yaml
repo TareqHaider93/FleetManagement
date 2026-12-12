@@ -31,14 +31,12 @@ paths:
                 $ref: '#/components/schemas/SignInResponse'
               example:
                 token: <the JWT returned by this endpoint>
+                tokenType: Bearer
                 expiresAtUtc: '2026-12-12T09:30:00Z'
-                user:
-                  id: a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
-                  userName: acme.hr
-                  role: HrOfficer
-                  clientCompanyId: 1
-                  language: en
-                  isActive: true
+                expiresAt: '2026-12-12T15:30:00Z'
+                userId: a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                clientCompanyId: 1
+                role: HrOfficer
         '401':
           description: Unauthorized
           content:
@@ -190,9 +188,17 @@ paths:
     get:
       tags:
         - Health
+      summary: Whether the service is up. No token is needed.
+      operationId: Health
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: ok
   /api/v1/letter-rules:
     post:
       tags:
@@ -1800,6 +1806,15 @@ components:
         expiryDate:
           type: string
           format: date
+      additionalProperties: false
+    HealthResponse:
+      required:
+        - status
+      type: object
+      properties:
+        status:
+          type: string
+          nullable: true
       additionalProperties: false
     LetterListResponse:
       required:

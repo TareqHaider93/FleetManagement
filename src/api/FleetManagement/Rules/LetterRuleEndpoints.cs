@@ -114,11 +114,16 @@ public static class LetterRuleEndpoints
         string? direction,
         string? status,
         string? triggerType,
+        HttpContext httpContext,
         IScopeAccessor scopeAccessor,
         LetterRuleService service,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
+
+        PageQuery.RefuseUnknownQuery(
+            httpContext.Request.Query,
+            ["page", "pageSize", "sortBy", "direction", "status", "triggerType"]);
 
         var request = PageQuery.Read(page, pageSize, sortBy, direction, LetterRuleService.SortNames);
 
@@ -191,7 +196,7 @@ public static class LetterRuleEndpoints
         TemplateId = rule.LetterTemplateId,
         TemplateName = templateName,
         Status = StatusName(rule.Status),
-        CreatedAtUtc = rule.CreatedAtUtc,
+        CreatedAtUtc = SystemClock.AsUtc(rule.CreatedAtUtc),
         ActivatedAtUtc = rule.ActivatedAtUtc,
         RetiredAtUtc = rule.RetiredAtUtc
     };

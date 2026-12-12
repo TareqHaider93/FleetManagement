@@ -141,13 +141,13 @@ public sealed class LetterListResponse : PageResult<LetterResponse>
         int page,
         int pageSize,
         int totalCount) => new()
-    {
-        Items = items,
-        Page = page,
-        PageSize = pageSize,
-        TotalCount = totalCount,
-        TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
-    };
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = pageSize <= 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize)
+        };
 }
 
 /// <summary>

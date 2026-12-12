@@ -71,8 +71,8 @@ public static class SignInEndpoints
         {
             Token = token.Token,
             TokenType = token.TokenType,
-            ExpiresAtUtc = token.ExpiresAtUtc,
-            ExpiresAt = token.ExpiresAt,
+            ExpiresAtUtc = SystemClock.AsUtc(token.ExpiresAtUtc),
+            ExpiresAt = SystemClock.AsUtc(token.ExpiresAt),
             UserId = user.Id,
             ClientCompanyId = user.ClientCompanyId,
             Role = role

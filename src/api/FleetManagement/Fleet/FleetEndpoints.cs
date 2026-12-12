@@ -65,12 +65,17 @@ public static class FleetEndpoints
         string? direction,
         string? documentType,
         string? isExpired,
+        HttpContext httpContext,
         IScopeAccessor scopeAccessor,
         FleetDbContext db,
         IClock clock,
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
+
+        PageQuery.RefuseUnknownQuery(
+            httpContext.Request.Query,
+            ["page", "pageSize", "sortBy", "direction", "documentType", "isExpired"]);
 
         // The scope is applied in the data-access layer, so another company's truck is simply
         // not found. The endpoint never sees it to reject it specially, which is why the 404

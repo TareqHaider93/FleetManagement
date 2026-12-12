@@ -72,6 +72,7 @@ public static class UserEndpoints
     private static async Task<IResult> ListAsync(
         IScopeAccessor scopeAccessor,
         FleetDbContext db,
+        HttpContext httpContext,
         int? page,
         int? pageSize,
         string? sortBy,
@@ -81,6 +82,10 @@ public static class UserEndpoints
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
+
+        PageQuery.RefuseUnknownQuery(
+            httpContext.Request.Query,
+            ["page", "pageSize", "sortBy", "direction", "isActive", "language"]);
 
         var request = PageQuery.Read(page, pageSize, sortBy, direction, UserSorts.Names);
 

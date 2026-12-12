@@ -137,14 +137,15 @@ public static class TripEndpoints
             Destination = trip.Destination,
             Status = trip.Status,
             IdempotencyKey = trip.IdempotencyKey,
-            CreatedAtUtc = trip.CreatedAtUtc,
-            StartedAtUtc = trip.StartedAtUtc
+            CreatedAtUtc = SystemClock.AsUtc(trip.CreatedAtUtc),
+            StartedAtUtc = trip.StartedAtUtc is { } started ? SystemClock.AsUtc(started) : null
         });
     }
 
     private static async Task<IResult> ListDriversAsync(
         IScopeAccessor scopeAccessor,
         FleetDbContext db,
+        HttpContext httpContext,
         int? page,
         int? pageSize,
         string? sortBy,
@@ -155,6 +156,10 @@ public static class TripEndpoints
         CancellationToken cancellationToken)
     {
         var scope = scopeAccessor.Scope;
+
+        PageQuery.RefuseUnknownQuery(
+            httpContext.Request.Query,
+            ["page", "pageSize", "sortBy", "direction", "isActive", "language", "truckId"]);
 
         var request = PageQuery.Read(page, pageSize, sortBy, direction, DriverSorts.Names);
 
