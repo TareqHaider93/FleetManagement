@@ -3,15 +3,15 @@ id: 004-letter-templates
 unit: 004-letter-templates
 intent: 001-fleet-and-hr-letters
 type: ddd-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 010-templates
   - 011-render-bilingual
   - 012-templates-never-execute
-created: 2026-12-11T00:00:00Z
-started: 2026-12-13T00:00:00Z
-completed: null
-current_stage: implement
+created: '2026-12-11T00:00:00Z'
+started: '2026-12-13T00:00:00Z'
+completed: '2026-12-12T19:25:14Z'
+current_stage: null
 stages_completed:
   - model
   - design

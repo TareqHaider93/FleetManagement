@@ -2,11 +2,11 @@
 id: 011-render-bilingual
 unit: 004-letter-templates
 intent: 001-fleet-and-hr-letters
-status: ready
+status: complete
 priority: must
-created: 2026-12-11T00:00:00Z
+created: '2026-12-11T00:00:00Z'
 assigned_bolt: 004-letter-templates
-implemented: false
+implemented: true
 ---
 
 # Story: 011-render-bilingual

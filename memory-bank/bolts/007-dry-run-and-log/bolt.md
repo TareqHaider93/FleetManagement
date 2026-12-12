@@ -1,0 +1,95 @@
+---
+id: 007-dry-run-and-log
+unit: 007-dry-run-and-log
+intent: 001-fleet-and-hr-letters
+type: ddd-construction-bolt
+status: planned
+stories:
+  - 019-dry-run
+  - 020-letter-log
+created: 2026-12-11T00:00:00Z
+started: null
+completed: null
+current_stage: null
+stages_completed: []
+requires_bolts:
+  - 006-letter-dispatch
+enables_bolts:
+  - 008-api-contract
+requires_units:
+  - 006-letter-dispatch
+blocks: true
+complexity:
+  avg_complexity: 1
+  avg_uncertainty: 1
+  max_dependencies: 1
+  testing_scope: 2
+---
+
+# Bolt: 007-dry-run-and-log
+
+## Overview
+
+The visibility layer over the dispatch. The dispatch already knows every decision it made;
+this bolt makes those decisions readable by the person who has to defend them.
+
+## Objective
+
+Deliver the dry-run mode on the rule run — real letters rendered, nothing sent, the run
+traced — and the letter log endpoint with its filters and its suppression reasons — with a
+test for each of the 9 acceptance criteria.
+
+## Stories Included
+
+- **019-dry-run**: Dry run renders letters and sends nothing (Must)
+- **020-letter-log**: List sent letters and suppressions (Must)
+
+## Bolt Type
+
+**Type**: DDD Construction Bolt
+**Definition**: `.specsmd/aidlc/templates/construction/bolt-types/ddd-construction-bolt.md`
+
+## Stages
+
+- [ ] **1. model**: Pending → ddd-01-domain-model.md
+- [ ] **2. design**: Pending → ddd-02-technical-design.md
+- [ ] **3. implement**: Pending → src/api/
+- [ ] **4. test**: Pending → ddd-03-test-report.md
+
+## Dependencies
+
+### Requires
+- 006-letter-dispatch (the matching, the cool-down check and the rendering)
+
+### Enables
+- 008-api-contract (the letter log's paging is audited there)
+
+## Success Criteria
+
+- [ ] All stories implemented
+- [ ] All acceptance criteria met — 9 criteria, one test each, named after the criterion
+- [ ] Tests passing
+- [ ] Code reviewed
+- [ ] The OpenAPI document regenerated and committed in the same change
+- [ ] A test proving the transport is never called during a dry run
+- [ ] A test proving a dry run does not consume the cool-down
+- [ ] The dry run over 50 drivers returns within 2 seconds
+
+## Notes
+
+**A dry run renders the real letter, not a placeholder.** This is the difference between a
+dry run and a template preview. HR needs to see the driver's actual name and the actual
+expiry date, because the question is "does this letter read correctly for *this* driver", not
+"does the template have a name in it".
+
+**A dry run does not consume the cool-down, but it does read it.** It has to, or the preview
+would be a lie — HR would see a letter queued for a driver who was already chased, and would
+fix the wrong thing.
+
+**The dry run is the same code path with a flag.** A second implementation is a second thing
+to keep in step, and this system already has enough places where a letter could be produced
+two slightly different ways.
+
+**The log reads the table, it does not reconstruct.** The `Letter` row holds the subject and
+body as they were sent. Re-rendering from the current template would be wrong the moment HR
+edits a template — the log would show a letter that was never sent.

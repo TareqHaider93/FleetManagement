@@ -44,8 +44,8 @@ make up
 
 The API listens on `http://localhost:8080`. It serves `/health`, the sign-in, company and user
 endpoints, the truck-document endpoints, the trip and driver endpoints, the versioned mobile
-trip surface, and the Swagger UI. The remaining domain endpoints arrive with the vertical
-slices, in the order set out in `PROJECT.md` §8.4.
+trip surface, the letter-template endpoints, and the Swagger UI. The remaining domain endpoints
+arrive with the vertical slices, in the order set out in `PROJECT.md` §8.4.
 
 To stop, use `make down` (keeps the database) or `make reset` (deletes it too).
 
@@ -125,6 +125,37 @@ Dates and deadlines are judged in Dhaka time (UTC+6), and timestamps are stored 
 inclusive of the expiry date: a document whose expiry date is today is valid for the whole of that
 day. Cross-tenant and cross-user access returns `404`, never `403`, so a response never reveals
 that another company's record exists.
+
+## Letter templates
+
+A letter template is plain text in English and Bangla. The placeholders are written `{{name}}`,
+and the renderer substitutes a driver's details into them:
+
+```bash
+# A template's text (V4)
+curl http://localhost:8080/api/v1/letter-templates/1 \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
+
+The renderer contains **no interpreter** — no templating engine, no `string.Format`, no Razor,
+no regular expression, no expression parser. It is a literal single-pass scan for `{{name}}`, so
+stored text is never executed: `{{7*7}}` renders as `{{7*7}}` because the renderer has no
+arithmetic, not because a rule caught it.
+
+Two placeholder behaviours, and they differ on purpose:
+
+- A **known** placeholder with no value renders as an empty string.
+- An **unknown** placeholder is left as written, so a typo stays visible rather than silently
+  dropping a word from a letter.
+
+A template must carry both languages. A request that is missing one is refused with `422`, and
+the refusal names the missing field (`subjectEn`, `subjectBn`, `bodyEn`, `bodyBn`). Two
+templates in the same company cannot share a name; a clash answers `409`.
+
+Four templates are seeded: `licence_expiring_warning`, `insurance_expiring_warning`,
+`registration_expired_notice` and `script_looks_alike_template` — the last one whose body reads
+like script, so the property that stored text is never executed is visible in the running system
+and not only in a test.
 
 ## Test
 

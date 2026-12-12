@@ -2,9 +2,9 @@
 unit: 004-letter-templates
 intent: 001-fleet-and-hr-letters
 phase: inception
-status: ready
-created: 2026-12-11T00:00:00Z
-updated: 2026-12-11T00:00:00Z
+status: complete
+created: '2026-12-11T00:00:00Z'
+updated: '2026-12-11T00:00:00Z'
 ---
 
 # Unit Brief: Letter Templates

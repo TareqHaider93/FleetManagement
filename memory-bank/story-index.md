@@ -31,9 +31,9 @@ its `aidlc-docs/stories/` counterpart.
 | 007 | Assign a truck and a driver to a trip | E3 | V3 | R1, R2 | 3 | complete | `aidlc-docs/stories/007-assign-trip.md` |
 | 008 | A retried trip creation returns the original trip | E3 | V3 | R2 | 3 | complete | `aidlc-docs/stories/008-idempotent-trip.md` |
 | 009 | Start a trip through the versioned mobile API | E3 | V3 | R1, R2 | 4 | complete | `aidlc-docs/stories/009-start-trip-mobile.md` |
-| 010 | Create and edit a template as plain text | E4 | V4 | R6, R8 | 3 | planned | `aidlc-docs/stories/010-templates.md` |
-| 011 | A template renders in the driver's language | E4 | V4 | R8 | 4 | planned | `aidlc-docs/stories/011-render-bilingual.md` |
-| 012 | Template text is never executed | E4 | V4 | R6 | 2 | planned | `aidlc-docs/stories/012-templates-never-execute.md` |
+| 010 | Create and edit a template as plain text | E4 | V4 | R6, R8 | 3 | complete | `aidlc-docs/stories/010-templates.md` |
+| 011 | A template renders in the driver's language | E4 | V4 | R8 | 4 | complete | `aidlc-docs/stories/011-render-bilingual.md` |
+| 012 | Template text is never executed | E4 | V4 | R6 | 2 | complete | `aidlc-docs/stories/012-templates-never-execute.md` |
 | 013 | Create a rule as data and validate it | E5 | V5 | R4 | 4 | planned | `aidlc-docs/stories/013-create-rule.md` |
 | 014 | Activate a rule and retire the previous one atomically | E5 | V5 | R4 | 4 | planned | `aidlc-docs/stories/014-activate-rule.md` |
 | 015 | Two rules for one trigger cannot both be active | E5 | V5 | R4 | 2 | planned | `aidlc-docs/stories/015-no-rule-clash.md` |
