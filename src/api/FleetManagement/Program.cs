@@ -8,6 +8,7 @@ using FleetManagement.Domain.Tenancy;
 using FleetManagement.Endpoints;
 using FleetManagement.Fleet;
 using FleetManagement.Tenancy;
+using FleetManagement.Trips;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -153,6 +154,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddScoped<IUniqueViolationDetector, SqlServerUniqueViolationDetector>();
+builder.Services.AddScoped<TripService>();
 builder.Services.AddScoped<Seeder>();
 
 // ---- Pipeline ---------------------------------------------------------------
@@ -182,6 +185,8 @@ app.MapSignInEndpoints();
 app.MapCompanyEndpoints();
 app.MapUserEndpoints();
 app.MapFleetEndpoints();
+app.MapTripEndpoints();
+app.MapMobileTripEndpoints();
 
 // The document is written from the built application, so the routes above are the routes the
 // document describes. Nothing is seeded and no database is touched: the document is about the

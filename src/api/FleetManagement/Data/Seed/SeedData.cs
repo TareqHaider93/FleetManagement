@@ -1,4 +1,6 @@
+using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
+using FleetManagement.Domain.Trips;
 
 namespace FleetManagement.Data.Seed;
 
@@ -78,6 +80,33 @@ public static class SeedData
         new(5, DocumentType.Registration, "REG-2025-0005", 400, "BRTA"),
         new(5, DocumentType.Insurance, "INS-2025-0005", -60, "Sadabil Insurance")
     ];
+
+    /// <summary>
+    /// The seeded drivers. Most are linked to a login; one is not, because a driver exists in
+    /// the fleet records whether or not they have an account.
+    /// </summary>
+    public static readonly DriverSeed[] Drivers =
+    [
+        new(1, 1, "acme.driver1", "Rahim Uddin", "রহিম উদ্দিন", "+8801700000001", PreferredLanguage.En, 1),
+        new(2, 1, "acme.driver2", "Karim Mia", "করিম মিয়া", "+8801700000002", PreferredLanguage.Bn, 2),
+        new(3, 1, null, "Jamal Hossain", "জামাল হোসেন", "+8801700000003", PreferredLanguage.En, null),
+        new(4, 2, "blue.driver1", "Sabbir Ahmed", "সাব্বির আহমেদ", "+8801800000001", PreferredLanguage.En, 4),
+        new(5, 3, "green.driver1", "Mizanur Rahman", "মিজানুর রহমান", "+8801900000001", PreferredLanguage.Bn, 5)
+    ];
+
+    /// <summary>
+    /// The seeded trips. The keys are fixed strings so a retry of a seeded trip is harmless.
+    /// </summary>
+    public static readonly TripSeed[] Trips =
+    [
+        // An assigned trip on a truck whose documents are all valid.
+        new(1, 1, 1, 1, "seed-trip-assigned-1", TripStatus.Assigned, "Depot", "Gazipur", null),
+        // A started trip, on the truck whose licence expires today.
+        new(2, 1, 2, 2, "seed-trip-started-1", TripStatus.Started, "Depot", "Chattogram", -30),
+        // An assigned trip on the truck whose insurance expired yesterday. Assigning it again
+        // is refused, and the refusal names the insurance.
+        new(3, 1, 3, 3, "seed-trip-expired-1", TripStatus.Assigned, "Depot", "Khulna", null)
+    ];
 }
 
 public sealed record ClientCompanySeed(int Id, string Name, string NameBn);
@@ -96,4 +125,33 @@ public sealed record TruckDocumentSeed(
     string Number,
     int? ExpiryOffsetDays,
     string IssuedBy);
+
+/// <summary>
+/// A seeded driver. The login is optional — a driver exists in the fleet records whether or
+/// not they have an account.
+/// </summary>
+public sealed record DriverSeed(
+    int Id,
+    int ClientCompanyId,
+    string? UserName,
+    string Name,
+    string NameBn,
+    string Phone,
+    PreferredLanguage PreferredLanguage,
+    int? TruckId);
+
+/// <summary>
+/// A seeded trip. The start offset is relative to the seeded day, or null for a trip that has
+/// not started.
+/// </summary>
+public sealed record TripSeed(
+    int Id,
+    int ClientCompanyId,
+    int TruckId,
+    int DriverId,
+    string IdempotencyKey,
+    TripStatus Status,
+    string Origin,
+    string Destination,
+    int? StartedOffsetMinutes);
 

@@ -2,12 +2,16 @@ using Xunit;
 using FleetManagement.Common;
 using FleetManagement.Data;
 using FleetManagement.Data.Seed;
+using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Tenancy;
+using FleetManagement.Domain.Trips;
+using FleetManagement.Trips;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,12 +21,21 @@ using Microsoft.Extensions.Hosting;
 namespace FleetManagement.Api.Tests.Infrastructure;
 
 /// <summary>
-/// The API under test, with SQL Server swapped for the in-memory provider so the suite needs
-/// no server.
+/// The API under test, with SQL Server swapped for SQLite so the suite needs no server.
 /// </summary>
+/// <remarks>
+/// SQLite rather than the in-memory provider: the in-memory provider ignores unique
+/// indexes, and the idempotency guarantee is a unique index. With the in-memory provider
+/// the replay would insert a second trip and the test would prove nothing. SQLite enforces
+/// unique indexes natively and still needs no server — the database is a file that lives only
+/// as long as the connection is open.
+/// </remarks>
 public class ApiFactory : WebApplicationFactory<Program>
 {
-    private readonly string _databaseName = $"fleet-tests-{Guid.NewGuid():N}";
+    // The connection is kept open for the life of the fixture, because an in-memory SQLite
+    // database exists only while a connection to it is open. Each test class gets its own
+    // file, so the classes cannot see each other's rows.
+    private readonly SqliteConnection _connection;
 
     /// <summary>
     /// The clock the application under test reads. A test moves it to pin a moment, so a
@@ -31,6 +44,33 @@ public class ApiFactory : WebApplicationFactory<Program>
     /// </summary>
     public SettableClock Clock { get; } = new();
 
+    public ApiFactory()
+    {
+        _connection = new SqliteConnection($"Data Source=fleet-tests-{Guid.NewGuid():N};Mode=Memory;Cache=Shared");
+        _connection.Open();
+
+        CreateSchema();
+    }
+
+    /// <summary>
+    /// Creates the schema from the model, so the unique indexes exist in the test database.
+    /// </summary>
+    /// <remarks>
+    /// The application applies its migrations at startup, but it skips them in the testing
+    /// environment — the migrations are SQL Server's, and SQLite does not read them. The
+    /// schema is therefore built from the same model the migrations are built from, so the
+    /// two cannot describe different tables.
+    /// </remarks>
+    private void CreateSchema()
+    {
+        var options = new DbContextOptionsBuilder<FleetDbContext>()
+            .UseSqlite(_connection)
+            .Options;
+
+        using var db = new FleetDbContext(options);
+        db.Database.EnsureCreated();
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -38,15 +78,21 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.ConfigureServices(services =>
         {
             // The application registers the context without a provider in the testing
-            // environment, so only the in-memory provider is ever added.
+            // environment, so only the SQLite provider is ever added.
             services.AddDbContext<FleetDbContext>(options =>
-                options.UseInMemoryDatabase(_databaseName));
+                options.UseSqlite(_connection));
 
             // The clock is replaced, so the endpoint judges expiry against the moment the
             // test pinned rather than against the wall clock. The bearer token's lifetime is
             // judged against the same clock.
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
+
+            // The application ships the SQL Server answer to "was that a uniqueness
+            // violation?". The test suite runs on SQLite, which reports one differently, so
+            // the detector is replaced with the SQLite one.
+            services.RemoveAll<IUniqueViolationDetector>();
+            services.AddSingleton<IUniqueViolationDetector, SqliteUniqueViolationDetector>();
 
             // The seeded roles and users are inserted by the fixture, not by the application's
             // startup seed, so each test controls exactly what is in the database.
@@ -153,6 +199,82 @@ public class ApiFactory : WebApplicationFactory<Program>
         await db.SaveChangesAsync();
 
         return document.Id;
+    }
+
+    /// <summary>
+    /// Creates a driver owned by a client company. The login is optional — a driver exists in
+    /// the fleet records whether or not they have an account.
+    /// </summary>
+    public async Task<int> SeedDriverAsync(
+        int id,
+        int clientCompanyId,
+        string name,
+        string? userId = null,
+        PreferredLanguage preferredLanguage = PreferredLanguage.En)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+        if (await db.Drivers.AnyAsync(driver => driver.Id == id))
+        {
+            return id;
+        }
+
+        db.Drivers.Add(new Driver
+        {
+            Id = id,
+            ClientCompanyId = clientCompanyId,
+            UserId = userId,
+            Name = name,
+            NameBn = name,
+            Phone = "+8801700000000",
+            PreferredLanguage = preferredLanguage,
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await db.SaveChangesAsync();
+
+        return id;
+    }
+
+    /// <summary>
+    /// Creates a trip in a given state. Used to set up a start, where the trip itself was
+    /// made by an earlier request.
+    /// </summary>
+    public async Task<int> SeedTripAsync(
+        int id,
+        int clientCompanyId,
+        int truckId,
+        int driverId,
+        string idempotencyKey,
+        TripStatus status = TripStatus.Assigned)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+        if (await db.Trips.AnyAsync(trip => trip.Id == id))
+        {
+            return id;
+        }
+
+        db.Trips.Add(new Trip
+        {
+            Id = id,
+            ClientCompanyId = clientCompanyId,
+            TruckId = truckId,
+            DriverId = driverId,
+            IdempotencyKey = idempotencyKey,
+            Origin = "Depot",
+            Destination = "Gazipur",
+            Status = status,
+            CreatedAtUtc = DateTime.UtcNow,
+            StartedAtUtc = status == TripStatus.Assigned ? null : DateTime.UtcNow
+        });
+
+        await db.SaveChangesAsync();
+
+        return id;
     }
 
     /// <summary>

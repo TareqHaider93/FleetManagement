@@ -60,6 +60,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
+  /api/v1/drivers:
+    get:
+      tags:
+        - Drivers
+      summary: The drivers of the caller's own company.
+      operationId: ListDrivers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
   /health:
     get:
       tags:
@@ -67,6 +92,143 @@ paths:
       responses:
         '200':
           description: OK
+  /api/v1/mobile/v1/trips:
+    post:
+      tags:
+        - Mobile trips (v1)
+      summary: Assign a truck and a driver to a trip. Send an Idempotency-Key header so a retry is harmless.
+      operationId: CreateMobileTrip
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTripRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripResponse'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  '/api/v1/mobile/v1/trips/{tripId}/start':
+    post:
+      tags:
+        - Mobile trips (v1)
+      summary: Start a trip. Refused when the truck holds an expired document.
+      operationId: StartMobileTrip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  '/api/v1/trips/{tripId}':
+    get:
+      tags:
+        - Trips
+      summary: One trip of the caller's own company. A driver may read only their own trips.
+      operationId: GetTrip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
   '/api/v1/trucks/{truckId}/documents':
     get:
       tags:
@@ -269,6 +431,27 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    CreateTripRequest:
+      required:
+        - destination
+        - driverId
+        - origin
+        - truckId
+      type: object
+      properties:
+        truckId:
+          type: integer
+          format: int32
+        driverId:
+          type: integer
+          format: int32
+        origin:
+          type: string
+          nullable: true
+        destination:
+          type: string
+          nullable: true
+      additionalProperties: false
     DocumentType:
       enum:
         - 1
@@ -276,6 +459,48 @@ components:
         - 3
       type: integer
       format: int32
+    DriverListResponse:
+      required:
+        - items
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverResponse'
+          nullable: true
+      additionalProperties: false
+    DriverResponse:
+      required:
+        - id
+        - isActive
+        - name
+        - nameBn
+        - phone
+        - preferredLanguage
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+          nullable: true
+        nameBn:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        preferredLanguage:
+          $ref: '#/components/schemas/PreferredLanguage'
+        truckId:
+          type: integer
+          format: int32
+          nullable: true
+        isActive:
+          type: boolean
+      additionalProperties: false
     ExpiredDocumentResponse:
       required:
         - documentType
@@ -292,6 +517,12 @@ components:
           type: string
           format: date
       additionalProperties: false
+    PreferredLanguage:
+      enum:
+        - 0
+        - 1
+      type: integer
+      format: int32
     RecordDocumentRequest:
       required:
         - documentType
@@ -355,6 +586,53 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    TripResponse:
+      required:
+        - createdAtUtc
+        - destination
+        - driverId
+        - id
+        - idempotencyKey
+        - origin
+        - status
+        - truckId
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        truckId:
+          type: integer
+          format: int32
+        driverId:
+          type: integer
+          format: int32
+        origin:
+          type: string
+          nullable: true
+        destination:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TripStatus'
+        idempotencyKey:
+          type: string
+          nullable: true
+        createdAtUtc:
+          type: string
+          format: date-time
+        startedAtUtc:
+          type: string
+          format: date-time
+          nullable: true
+      additionalProperties: false
+    TripStatus:
+      enum:
+        - 0
+        - 1
+        - 2
+      type: integer
+      format: int32
     TruckDocumentResponse:
       required:
         - documentType

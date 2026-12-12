@@ -14,7 +14,14 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageReference Include="FluentAssertions" Version="6.12.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
+    <!--
+      SQLite, not the in-memory provider. The in-memory provider ignores unique indexes, and
+      the idempotency guarantee is a unique index — so with the in-memory provider the
+      replay test would pass for the wrong reason, and the guarantee would go untested.
+      SQLite enforces unique indexes natively and still needs no server: the database is a
+      file that lives only as long as the connection is open.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <!-- The XPlat Code Coverage collector; the module rules ask for a coverage report per part. -->
     <PackageReference Include="coverlet.collector" Version="6.0.2">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -1,6 +1,8 @@
 using FleetManagement.Auth;
+using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Tenancy;
+using FleetManagement.Domain.Trips;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,6 +26,9 @@ public sealed class Seeder(
         await SeedUsersAsync(cancellationToken);
         await SeedTrucksAsync(cancellationToken);
         await SeedDocumentsAsync(cancellationToken);
+        await SeedDriversAsync(cancellationToken);
+        await LinkDriverUsersAsync(cancellationToken);
+        await SeedTripsAsync(cancellationToken);
     }
 
     private async Task SeedCompaniesAsync(CancellationToken cancellationToken)
@@ -189,6 +194,127 @@ public sealed class Seeder(
                 "Seeded a {DocumentType} document for truck {TruckId}",
                 seed.DocumentType,
                 seed.TruckId);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the drivers. A driver may have a login or may not — the brief has 110 drivers and
+    /// a handful of logins, so the link is optional in both directions.
+    /// </summary>
+    private async Task SeedDriversAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.Drivers)
+        {
+            var existing = await db.Drivers
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            db.Drivers.Add(new Driver
+            {
+                Id = seed.Id,
+                ClientCompanyId = seed.ClientCompanyId,
+                Name = seed.Name,
+                NameBn = seed.NameBn,
+                Phone = seed.Phone,
+                PreferredLanguage = seed.PreferredLanguage,
+                TruckId = seed.TruckId,
+                IsActive = true,
+                CreatedAtUtc = clock.UtcNow
+            });
+
+            // The driver's name and phone number never reach the log.
+            logger.LogInformation("Seeded driver {DriverId}", seed.Id);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Links the driver users to their driver records.
+    /// </summary>
+    /// <remarks>
+    /// The link is what puts a driver id in the token, and the driver id in the token is what
+    /// narrows a driver's queries to their own rows. It is set here rather than in the user
+    /// seed, because the driver records have to exist first.
+    ///
+    /// The link is written on both sides. The user carries the driver id because the token
+    /// is read from the user; the driver carries the user id because the driver record is
+    /// read on its own. A one-way link would leave the driver's own row unable to name its
+    /// login.
+    /// </remarks>
+    private async Task LinkDriverUsersAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.Drivers.Where(candidate => candidate.UserName is not null))
+        {
+            var user = await userManager.FindByNameAsync(seed.UserName!);
+
+            if (user is null)
+            {
+                throw new InvalidOperationException(
+                    $"The driver {seed.UserName} has a user but no user was seeded.");
+            }
+
+            var driver = await db.Drivers
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (driver is null)
+            {
+                throw new InvalidOperationException(
+                    $"The driver {seed.UserName} has no driver record.");
+            }
+
+            if (user.DriverId == seed.Id && driver.UserId == user.Id)
+            {
+                continue;
+            }
+
+            user.DriverId = seed.Id;
+            await userManager.UpdateAsync(user);
+
+            driver.UserId = user.Id;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Seeds the trips. The idempotency keys are fixed strings, so a retry of a seeded trip
+    /// returns the seeded trip rather than creating a second one.
+    /// </summary>
+    private async Task SeedTripsAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.Trips)
+        {
+            var existing = await db.Trips
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            db.Trips.Add(new Trip
+            {
+                Id = seed.Id,
+                ClientCompanyId = seed.ClientCompanyId,
+                TruckId = seed.TruckId,
+                DriverId = seed.DriverId,
+                IdempotencyKey = seed.IdempotencyKey,
+                Origin = seed.Origin,
+                Destination = seed.Destination,
+                Status = seed.Status,
+                CreatedAtUtc = clock.UtcNow,
+                StartedAtUtc = seed.StartedOffsetMinutes.HasValue
+                    ? clock.UtcNow.AddMinutes(seed.StartedOffsetMinutes.Value)
+                    : null
+            });
+
+            logger.LogInformation("Seeded trip {TripId}", seed.Id);
         }
 
         await db.SaveChangesAsync(cancellationToken);

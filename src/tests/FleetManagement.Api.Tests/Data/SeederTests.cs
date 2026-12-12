@@ -2,8 +2,10 @@ using FleetManagement.Auth;
 using FleetManagement.Common;
 using FleetManagement.Data;
 using FleetManagement.Data.Seed;
+using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Tenancy;
+using FleetManagement.Domain.Trips;
 using FleetManagement.Fleet;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
@@ -118,6 +120,12 @@ public class SeederTests(ApiFactory factory) : IClassFixture<ApiFactory>
         roles.Should().Be(Roles.All.Length);
         trucks.Should().Be(SeedData.Trucks.Length);
         documents.Should().Be(SeedData.TruckDocuments.Length);
+
+        var drivers = await db.Drivers.CountAsync();
+        var trips = await db.Trips.CountAsync();
+
+        drivers.Should().Be(SeedData.Drivers.Length);
+        trips.Should().Be(SeedData.Trips.Length);
     }
 
     // The seeded trucks belong to the companies the seed names.
@@ -214,6 +222,99 @@ public class SeederTests(ApiFactory factory) : IClassFixture<ApiFactory>
         foreach (var document in documents)
         {
             trucks[document.TruckId].Should().Be(document.ClientCompanyId);
+        }
+    }
+
+    // The seeded drivers cover the case that matters: a driver with a login, and a driver
+    // without one.
+    [Fact]
+    public async Task seeding_creates_the_drivers_with_and_without_a_login()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var drivers = await db.Drivers.ToListAsync();
+
+        drivers.Should().HaveCount(SeedData.Drivers.Length);
+        drivers.Should().OnlyContain(driver => driver.ClientCompanyId > 0);
+        drivers.Should().OnlyContain(driver => driver.Name.Length > 0 && driver.NameBn.Length > 0);
+        drivers.Should().Contain(driver => driver.UserId == null);
+        drivers.Should().Contain(driver => driver.UserId != null);
+    }
+
+    // The driver's language is the driver's own, and it is what decides the language of the
+    // letters in unit 006.
+    [Fact]
+    public async Task a_seeded_driver_carries_their_preferred_language()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var drivers = await db.Drivers.ToListAsync();
+
+        drivers.Should().Contain(driver => driver.PreferredLanguage == PreferredLanguage.Bn);
+        drivers.Should().Contain(driver => driver.PreferredLanguage == PreferredLanguage.En);
+    }
+
+    // A driver user is linked to their driver record, because the link is what puts a driver
+    // id in the token.
+    [Fact]
+    public async Task a_seeded_driver_user_is_linked_to_their_driver_record()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var user = await db.Users.FirstAsync(candidate => candidate.UserName == "acme.driver1");
+        var driver = await db.Drivers.FirstAsync(candidate => candidate.Id == 1);
+
+        user.DriverId.Should().Be(driver.Id);
+        driver.UserId.Should().Be(user.Id);
+    }
+
+    // The seeded trips cover the states that matter: assigned and started.
+    [Fact]
+    public async Task seeding_creates_the_trips_in_each_state()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var trips = await db.Trips.ToListAsync();
+
+        trips.Should().HaveCount(SeedData.Trips.Length);
+        trips.Should().Contain(trip => trip.Status == TripStatus.Assigned && trip.StartedAtUtc == null);
+        trips.Should().Contain(trip => trip.Status == TripStatus.Started && trip.StartedAtUtc != null);
+    }
+
+    // The seeded trips belong to their companies, and their keys are unique per company.
+    [Fact]
+    public async Task a_seeded_trip_belongs_to_the_same_company_as_its_truck_and_driver()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var trips = await db.Trips.ToListAsync();
+        var trucks = await db.Trucks.ToDictionaryAsync(truck => truck.Id, truck => truck.ClientCompanyId);
+        var drivers = await db.Drivers.ToDictionaryAsync(driver => driver.Id, driver => driver.ClientCompanyId);
+
+        foreach (var trip in trips)
+        {
+            trucks[trip.TruckId].Should().Be(trip.ClientCompanyId);
+            drivers[trip.DriverId].Should().Be(trip.ClientCompanyId);
         }
     }
 }

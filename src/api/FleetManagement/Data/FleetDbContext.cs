@@ -1,5 +1,7 @@
+using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Tenancy;
+using FleetManagement.Domain.Trips;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +19,10 @@ public class FleetDbContext(DbContextOptions<FleetDbContext> options)
     public DbSet<Truck> Trucks => Set<Truck>();
 
     public DbSet<TruckDocument> TruckDocuments => Set<TruckDocument>();
+
+    public DbSet<Driver> Drivers => Set<Driver>();
+
+    public DbSet<Trip> Trips => Set<Trip>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
