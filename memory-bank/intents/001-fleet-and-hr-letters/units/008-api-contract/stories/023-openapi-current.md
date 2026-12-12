@@ -2,11 +2,11 @@
 id: 023-openapi-current
 unit: 008-api-contract
 intent: 001-fleet-and-hr-letters
-status: ready
+status: complete
 priority: must
-created: 2026-12-11T00:00:00Z
+created: '2026-12-11T00:00:00Z'
 assigned_bolt: 008-api-contract
-implemented: false
+implemented: true
 ---
 
 # Story: 023-openapi-current

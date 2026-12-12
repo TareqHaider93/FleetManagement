@@ -8,10 +8,11 @@ module instructions require it to stay current.
 
 **Project:** FleetManagement — HR module, project-3 (Fleet and HR letters)
 **Repo:** TareqHaider93/FleetManagement (recorded in `SUBMISSION.md`; not yet created or pushed)
-**Current stage:** Construction — in progress. Seven of the eight planned bolts are built and
-complete: V1 (access and tenancy), V2 (fleet documents and expiry), V3 (trips), V4 (letter
-templates), V5 (letter rules), V6 (letter dispatch) and V7 (dry run and letter log). The
-intent `001-fleet-and-hr-letters` remains open because one unit is still to be built.
+**Current stage:** Construction — complete. All eight planned bolts are built and complete:
+V1 (access and tenancy), V2 (fleet documents and expiry), V3 (trips), V4 (letter templates),
+V5 (letter rules), V6 (letter dispatch), V7 (dry run and letter log) and V8 (API contract).
+The intent `001-fleet-and-hr-letters` is complete. What remains is verification and the
+human review gate on the inception.
 
 ## Stages
 
@@ -21,8 +22,8 @@ intent `001-fleet-and-hr-letters` remains open because one unit is still to be b
 | Design | Done | Architecture diagram and ERD as Mermaid in `aidlc-docs/inception/application-design/`, with the class diagram, three state machines and three sequence diagrams in `uml.md` beside them. Stack and its rationale in `docs/adr/0001`–`0005`. |
 | Stories | Done | 23 stories with Given/When/Then criteria in `aidlc-docs/stories/`, each traced to a requirement. Cross-referenced from `memory-bank/story-index.md`. |
 | Inception | Awaiting review | The intent `001-fleet-and-hr-letters` is elaborated in `memory-bank/intents/001-fleet-and-hr-letters/`: `requirements.md` (7 FRs, 5 NFR groups), `system-context.md` (C4 diagram), `units.md` (8 units), 8 unit briefs, 23 story files and 8 planned bolts under `memory-bank/bolts/`. The spec.md artifact validator reports zero issues. The last open item is human review. |
-| Implementation | In progress | V1, V2, V3, V4, V5, V6 and V7 are built. The API serves `/health`, sign-in, the company and user endpoints, the truck-document endpoints, the versioned mobile trip surface, the letter-template endpoints, the letter-rule endpoints, the letter-dispatch endpoints and the letter log, with Swagger. One bolt remains. |
-| Verification | In progress | 303 tests green across the two test projects — 115 domain-invariant tests and 188 API tests. Line coverage on the API project is 87.8%, 89.7% across both; branch coverage 71.1% and 79.9%. |
+| Implementation | Done | V1 through V8 are built. The API serves `/health`, sign-in, the company and user endpoints, the truck-document endpoints, the versioned mobile trip surface, the letter-template endpoints, the letter-rule endpoints, the letter-dispatch endpoints and the letter log, with Swagger. Every list is paged, sortable and filterable under one contract, and every error is typed. |
+| Verification | In progress | 347 tests green across the two test projects — 136 domain-invariant tests and 211 API tests. Line coverage on the API project is 89.19%, 90.81% across both. |
 
 ## The bolts
 
@@ -35,7 +36,7 @@ intent `001-fleet-and-hr-letters` remains open because one unit is still to be b
 | 005-letter-rules | 005-letter-rules | 013, 014, 015 | complete |
 | 006-letter-dispatch | 006-letter-dispatch | 016, 017, 018 | complete |
 | 007-dry-run-and-log | 007-dry-run-and-log | 019, 020 | complete |
-| 008-api-contract | 008-api-contract | 021, 022, 023 | planned |
+| 008-api-contract | 008-api-contract | 021, 022, 023 | complete |
 
 ## Decisions taken
 
@@ -59,18 +60,30 @@ intent `001-fleet-and-hr-letters` remains open because one unit is still to be b
 | 2026-12-13 | The rule clash key is `(ClientCompanyId, TriggerType)` — the threshold is **not** part of it; the guarantee is a filtered unique index over the active rows | `docs/adr/0008`; `aidlc-docs/srs.md` §4.8; `PROJECT.md` D2 (corrected) |
 | 2026-12-13 | The cool-down window opens at the last **successful** send; a failed send consumes nothing, so the letter is still due on the next run | `docs/adr/0009`; `aidlc-docs/srs.md` §4.9; `PROJECT.md` D3 |
 | 2026-12-13 | The dry run is a **mode flag on the run route** (`POST /api/v1/letter-rules/{id}/run?mode=dry`), not a separate route; it renders the real letters, sends nothing, does not consume the cool-down, and is traced in both modes | `docs/adr/0010`; `aidlc-docs/srs.md` §4.10; `PROJECT.md` O3 (corrected) |
+| 2026-12-13 | The list response body is `{items, page, pageSize, totalCount, totalPages}` everywhere, with no alias for the old per-resource names; the truck documents response is the one exception and carries its context alongside the same paging block | `memory-bank/bolts/008-api-contract/ddd-02-technical-design.md`; `memory-bank/intents/001-fleet-and-hr-letters/units/008-api-contract/construction-log.md` |
+| 2026-12-13 | The failure content type is `application/json`, not `application/problem+json` — the body is the `{errors: [...]}` shape, not a problem document | `memory-bank/bolts/008-api-contract/ddd-02-technical-design.md` |
+| 2026-12-13 | A unique-index violation is a `409`; every other database failure is a `500` | `docs/adr/0011`; `memory-bank/bolts/008-api-contract/ddd-02-technical-design.md` |
+| 2026-12-13 | An undeclared query parameter is refused and named, not ignored — a caller must be able to tell a garbage filter from a filter that matched nothing | `src/api/FleetManagement/Common/PageQuery.cs`; `memory-bank/bolts/008-api-contract/ddd-03-test-report.md` |
 
 ## Open decisions
 
 O3–O7 in `PROJECT.md` §6 remain open. Each is settled with its reason in the SRS before the slice
 that depends on it is written.
 
+**Open by decision, carried forward from bolt 008:**
+
+| Item | Why it is open |
+|---|---|
+| `GET /api/v1/trips` does not exist | The story names trips in scope; the unit brief says this unit changes the shape of existing endpoints and does not add features. The trip list belongs to unit 003. The gap is recorded rather than filled. |
+| No SMTP transport | The console transport is the development default. `IMailer` is the seam a real transport replaces. |
+| Requirement 04's "retried if mail fails" | The retry runs in-request against the seam; a real transport is not built. |
+
 ## Next
 
 1. **Confirm the inception** — the human review gate on
    `memory-bank/intents/001-fleet-and-hr-letters/inception-log.md`.
-2. **Bolt 008 — API contract** — the audit that every list is paged, sortable and filterable
-   under one contract, that every error is typed and names the bad field, and that the
-   committed OpenAPI document matches the running application.
-   The bolt is planned at `memory-bank/bolts/008-api-contract/bolt.md`.
-3. Each bolt updates this file as it lands.
+2. **Verify end to end** — the fresh-clone path: `docker compose up`, the migrations, the
+   seed, Swagger reachable, `make test` green with no `.env` present.
+3. **Push the repository** — `TareqHaider93/FleetManagement` is recorded in `SUBMISSION.md`
+   but does not exist yet, so the "repo is public" checkbox is unticked.
+4. Each bolt updates this file as it lands.

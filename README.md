@@ -44,9 +44,10 @@ make up
 
 The API listens on `http://localhost:8080`. It serves `/health`, the sign-in, company and user
 endpoints, the truck-document endpoints, the trip and driver endpoints, the versioned mobile
-trip surface, the letter-template endpoints, the letter-rule endpoints, and the Swagger UI. The
-remaining domain endpoints arrive with the vertical slices, in the order set out in
-`PROJECT.md` §8.4.
+trip surface, the letter-template endpoints, the letter-rule endpoints, the letter-dispatch
+endpoints, the letter log, and the Swagger UI. The full endpoint list is the committed OpenAPI
+document at `docs/api/openapi.yaml`, which is generated from the running application and
+checked against the code by a test that fails the build when the two drift apart.
 
 To stop, use `make down` (keeps the database) or `make reset` (deletes it too).
 
@@ -312,7 +313,7 @@ The answer carries the page and the total:
 
 ```json
 {
-  "letters": [
+  "items": [
     {
       "id": 1,
       "driverId": 1,
@@ -327,7 +328,8 @@ The answer carries the page and the total:
   ],
   "page": 1,
   "pageSize": 20,
-  "totalCount": 3
+  "totalCount": 3,
+  "totalPages": 1
 }
 ```
 
@@ -338,6 +340,57 @@ with a `422` that names the `status` field; so is a `page` below 1 or a `pageSiz
 read over a shoulder. The dry run is the opposite — it is a preview for the person who asked for
 it, so it carries the text.
 
+## Every list has the same shape
+
+Every list endpoint in the API — users, drivers, truck documents, letter templates, letter
+rules and letters — answers with the same body:
+
+```json
+{
+  "items": [ ... ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 42,
+  "totalPages": 3
+}
+```
+
+The rows are under `items` in every list, whatever the resource is called. The paging block is
+the contract, and it is identical everywhere.
+
+The one exception is the truck documents list, which carries the truck's context alongside the
+same paging block, because the client needs it to make sense of the expiry verdict:
+
+```json
+{
+  "truckId": 1,
+  "plateNumber": "Dhaka-Metro-ga-11-7788",
+  "todayInDhaka": "2026-12-12",
+  "items": [ ... ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 3,
+  "totalPages": 1
+}
+```
+
+**Every list can be paged, sorted and filtered.** The query parameters each one accepts are in
+the OpenAPI document, and each endpoint refuses a parameter it does not declare — so a garbage
+filter is a `422` that names it, never a silent answer with the wrong rows.
+
+| List | Sorts | Filters |
+|---|---|---|
+| `GET /api/v1/users` | `userName`, `createdAt`, `id` | `isActive`, `language` |
+| `GET /api/v1/drivers` | `name`, `createdAt`, `id` | `isActive`, `language`, `truckId` |
+| `GET /api/v1/trucks/{id}/documents` | `documentType`, `expiryDate`, `id` | `documentType`, `isExpired` |
+| `GET /api/v1/letter-templates` | `name`, `createdAt`, `id` | — |
+| `GET /api/v1/letter-rules` | `name`, `createdAt`, `id` | `status`, `triggerType` |
+| `GET /api/v1/letters` | `createdAt`, `sentAt`, `status`, `id` | `driverId`, `ruleId`, `status` |
+
+`direction` is `asc` or `desc` and defaults to `asc`. A `page` below 1, a `pageSize` outside
+1–100, an unknown sort field, an unreadable filter value and an undeclared parameter are all
+refused with a `422` that names the offending field.
+
 **A suppressed letter appears with its reason.** A log entry with no reason is an unanswered
 question.
 
@@ -347,6 +400,53 @@ template — the log would show a letter that was never sent.
 
 **The log is scoped to your company**, and the scope is applied in the data-access layer rather
 than as a filter the endpoint writes.
+
+## Every failure has the same shape
+
+Whatever goes wrong, the body is the same:
+
+```json
+{
+  "errors": [
+    {
+      "field": "name",
+      "code": "required",
+      "message": "The rule name is required."
+    }
+  ]
+}
+```
+
+The content type is `application/json` — the body is this API's own shape, not an RFC 9457
+problem document.
+
+| Situation | Status | `code` |
+|---|---|---|
+| The body is missing a required field | `422` | `required` |
+| The body has an invalid value | `422` | `invalid` |
+| The query has a bad page, sort, direction or filter | `422` | `invalid` |
+| The token is missing or not valid | `401` | `unauthorized` |
+| The role does not allow it | `403` | `forbidden` |
+| The record does not exist, or is another company's | `404` | `not_found` |
+| The write conflicts with the current state | `409` | `conflict` |
+| The request is malformed | `400` | `invalid` |
+| The server faulted | `500` | `internal` |
+
+**The failure names the field.** A `422` says which field was wrong and why, so a form can put
+the message next to the input.
+
+**A record of another company is a `404`, never a `403`.** A `403` would confirm that the
+record exists, which is the one thing the tenant boundary must not leak. The scope lives in
+the data-access layer, so this holds everywhere by construction rather than by remembering to
+check it in each handler.
+
+**A `409` is a conflict and a `500` is a fault.** A unique-index violation is a conflict — the
+client can act on it. A deadlock, a foreign key violation and a connection failure are the
+server failing, and a client that branches on `409` to say "someone else changed this, try
+again" would be told that when the database was down.
+
+**A `500` carries no stack trace and no internal detail.** The body says the request failed,
+and the detail stays in the server log.
 
 ## Test
 

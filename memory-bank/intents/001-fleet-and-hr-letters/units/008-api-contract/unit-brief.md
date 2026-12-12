@@ -2,7 +2,7 @@
 unit: 008-api-contract
 intent: 001-fleet-and-hr-letters
 phase: inception
-status: stories-defined
+status: complete
 created: '2026-12-11T00:00:00Z'
 updated: '2026-12-11T00:00:00Z'
 ---

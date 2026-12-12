@@ -1,7 +1,7 @@
 ---
 intent: 001-fleet-and-hr-letters
 phase: inception
-status: units-defined
+status: complete
 created: '2026-12-11T00:00:00Z'
 updated: '2026-12-11T00:00:00Z'
 ---

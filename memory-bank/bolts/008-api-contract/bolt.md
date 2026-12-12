@@ -3,15 +3,15 @@ id: 008-api-contract
 unit: 008-api-contract
 intent: 001-fleet-and-hr-letters
 type: ddd-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 021-paged-lists
   - 022-error-contract
   - 023-openapi-current
-created: 2026-12-11T00:00:00Z
+created: '2026-12-11T00:00:00Z'
 started: '2026-12-13T00:00:00Z'
-completed: null
-current_stage: implement
+completed: '2026-12-12T21:16:50Z'
+current_stage: null
 stages_completed:
   - model
   - design
