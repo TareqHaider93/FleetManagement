@@ -37,16 +37,16 @@ its `aidlc-docs/stories/` counterpart.
 | 013 | Create a rule as data and validate it | E5 | V5 | R4 | 4 | complete | `aidlc-docs/stories/013-create-rule.md` |
 | 014 | Activate a rule and retire the previous one atomically | E5 | V5 | R4 | 4 | complete | `aidlc-docs/stories/014-activate-rule.md` |
 | 015 | Two rules for one trigger cannot both be active | E5 | V5 | R4 | 2 | complete | `aidlc-docs/stories/015-no-rule-clash.md` |
-| 016 | A rule sends a letter in the driver's language | E6 | V6 | R4 | 3 | planned | `aidlc-docs/stories/016-send-letter.md` |
-| 017 | A second send inside the cool-down is suppressed | E6 | V6 | R4 | 5 | planned | `aidlc-docs/stories/017-cool-down-suppression.md` |
-| 018 | A failed send is retried and does not consume the cool-down | E6 | V6 | R4 | 3 | planned | `aidlc-docs/stories/018-retry-failed-send.md` |
+| 016 | A rule sends a letter in the driver's language | E6 | V6 | R4 | 3 | complete | `aidlc-docs/stories/016-send-letter.md` |
+| 017 | A second send inside the cool-down is suppressed | E6 | V6 | R4 | 5 | complete | `aidlc-docs/stories/017-cool-down-suppression.md` |
+| 018 | A failed send is retried and does not consume the cool-down | E6 | V6 | R4 | 3 | complete | `aidlc-docs/stories/018-retry-failed-send.md` |
 | 019 | Dry run renders letters and sends nothing | E7 | V7 | R5 | 3 | planned | `aidlc-docs/stories/019-dry-run.md` |
 | 020 | List sent letters and suppressions | E7 | V7 | R5 | 3 | planned | `aidlc-docs/stories/020-letter-log.md` |
 | 021 | Lists are paged, sortable and filterable | E8 | V8 | R7 | 3 | planned | `aidlc-docs/stories/021-paged-lists.md` |
 | 022 | Errors are typed and name the bad fields | E8 | V8 | R7 | 6 | planned | `aidlc-docs/stories/022-error-contract.md` |
 | 023 | The OpenAPI document matches the code | E8 | V8 | R7 | 3 | planned | `aidlc-docs/stories/023-openapi-current.md` |
 
-80 acceptance criteria across the 23 stories. 9 stories complete, 14 planned.
+80 acceptance criteria across the 23 stories. 12 stories complete, 11 planned.
 
 The status is the memory-bank story's own, set by the framework's `bolt-complete.cjs` when the
 bolt that carries the story lands. The BMAD story files stay the requirements source and carry

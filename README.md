@@ -193,6 +193,43 @@ of the fourth row: **the same trigger, the same rule name, two companies, both a
 | 3 | Acme | `insurance_expired_notice` | `insuranceExpired` | retired |
 | 4 | Blue Ocean | `licence_expiring_30_days` | `licenceExpiring` | active |
 
+## Letter dispatch
+
+Running a rule finds the drivers it matches, sends each one a letter in their own language, and
+records what happened to every letter.
+
+```bash
+# Run a rule — HR officers only
+curl -X POST http://localhost:8080/api/v1/letter-rules/1/run \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+
+# The letter log — no subject and no body, because a log is read over a shoulder
+curl http://localhost:8080/api/v1/letters \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
+
+The run answers `200` with a summary — how many drivers matched, how many letters were sent, how
+many were suppressed and how many failed. A run where one letter failed is a **successful run with
+one failure in it**: telling HR that nothing was sent when forty letters did go out is the worst
+possible lie.
+
+**The cool-down opens at the last successful send, and at nothing else.** A letter sent for one
+rule, template and language is not sent again for thirty days; a different template or a different
+language is a different letter and is sent. A *failed* send consumes nothing — the letter is still
+due on the next run — so a mail outage does not spend a month's warning on one afternoon.
+
+**A failed send is retried three times, with the wait doubling** — one second, then two. Every
+attempt is recorded as a row with its outcome and its reason, so the history survives the retry.
+A transport that throws is a failed attempt, not a crash.
+
+**The letter stores the text as it went out**, not a reference to the template. A letter that
+stored only the template id could be re-rendered later against a template that had since changed,
+and the history would show a warning nobody actually sent.
+
+Three letters are seeded. Letter 3 is the point of the seed: it has **no send time**, in the same
+company and for the same driver and rule as a successful send — so that driver is still due the
+letter, because the failed send consumed nothing.
+
 ## Test
 
 The whole suite runs in a container, so it behaves identically on a fresh clone:

@@ -2,11 +2,11 @@
 id: 017-cool-down-suppression
 unit: 006-letter-dispatch
 intent: 001-fleet-and-hr-letters
-status: ready
+status: complete
 priority: must
-created: 2026-12-11T00:00:00Z
+created: '2026-12-11T00:00:00Z'
 assigned_bolt: 006-letter-dispatch
-implemented: false
+implemented: true
 ---
 
 # Story: 017-cool-down-suppression
