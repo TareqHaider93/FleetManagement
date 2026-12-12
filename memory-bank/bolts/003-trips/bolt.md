@@ -3,19 +3,20 @@ id: 003-trips
 unit: 003-trips
 intent: 001-fleet-and-hr-letters
 type: ddd-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 007-assign-trip
   - 008-idempotent-trip
   - 009-start-trip-mobile
-created: 2026-12-11T00:00:00Z
-started: 2026-12-13T00:00:00Z
-completed: null
-current_stage: test
+created: '2026-12-11T00:00:00Z'
+started: '2026-12-13T00:00:00Z'
+completed: '2026-12-12T19:10:33Z'
+current_stage: null
 stages_completed:
   - model
   - design
   - implement
+  - test
 requires_bolts:
   - 001-access-and-tenancy
   - 002-fleet-documents-and-expiry
@@ -63,7 +64,7 @@ expired document — with a test for each of the 10 acceptance criteria.
 - [x] **1. model**: Complete → ddd-01-domain-model.md
 - [x] **2. design**: Complete → ddd-02-technical-design.md
 - [x] **3. implement**: Complete → src/api/
-- [ ] **4. test**: In progress → ddd-03-test-report.md
+- [x] **4. test**: Complete → ddd-03-test-report.md
 
 ## Dependencies
 
@@ -77,14 +78,14 @@ expired document — with a test for each of the 10 acceptance criteria.
 
 ## Success Criteria
 
-- [ ] All stories implemented
-- [ ] All acceptance criteria met — 10 criteria, one test each, named after the criterion
-- [ ] Tests passing
+- [x] All stories implemented
+- [x] All acceptance criteria met — 10 criteria, one test each, named after the criterion
+- [x] Tests passing — 139 tests, 0 failures
 - [ ] Code reviewed
-- [ ] The OpenAPI document regenerated and committed in the same change
-- [ ] The migration and seed committed — drivers, trucks, and trips in each state
-- [ ] A test proving two concurrent requests with the same key produce exactly one trip
-- [ ] A test proving the replay returns `200`, not a second `201`
+- [x] The OpenAPI document regenerated and committed in the same change
+- [x] The migration and seed committed — drivers, trucks, and trips in each state
+- [x] A test proving two concurrent requests with the same key produce exactly one trip
+- [x] A test proving the replay returns `200`, not a second `201`
 
 ## Notes
 

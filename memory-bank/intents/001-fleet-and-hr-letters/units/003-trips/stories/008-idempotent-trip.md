@@ -2,11 +2,11 @@
 id: 008-idempotent-trip
 unit: 003-trips
 intent: 001-fleet-and-hr-letters
-status: ready
+status: complete
 priority: must
-created: 2026-12-11T00:00:00Z
+created: '2026-12-11T00:00:00Z'
 assigned_bolt: 003-trips
-implemented: false
+implemented: true
 ---
 
 # Story: 008-idempotent-trip

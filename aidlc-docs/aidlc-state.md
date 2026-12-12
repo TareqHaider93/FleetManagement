@@ -8,9 +8,9 @@ module instructions require it to stay current.
 
 **Project:** FleetManagement — HR module, project-3 (Fleet and HR letters)
 **Repo:** TareqHaider93/FleetManagement (recorded in `SUBMISSION.md`; not yet created or pushed)
-**Current stage:** Construction — in progress. Two of the eight planned bolts are built and
-complete: V1 (access and tenancy) and V2 (fleet documents and expiry). The intent
-`001-fleet-and-hr-letters` remains open because six units are still to be built.
+**Current stage:** Construction — in progress. Three of the eight planned bolts are built and
+complete: V1 (access and tenancy), V2 (fleet documents and expiry) and V3 (trips). The intent
+`001-fleet-and-hr-letters` remains open because five units are still to be built.
 
 ## Stages
 
@@ -20,8 +20,8 @@ complete: V1 (access and tenancy) and V2 (fleet documents and expiry). The inten
 | Design | Done | Architecture diagram and ERD as Mermaid in `aidlc-docs/inception/application-design/`, with the class diagram, three state machines and three sequence diagrams in `uml.md` beside them. Stack and its rationale in `docs/adr/0001`–`0005`. |
 | Stories | Done | 23 stories with Given/When/Then criteria in `aidlc-docs/stories/`, each traced to a requirement. Cross-referenced from `memory-bank/story-index.md`. |
 | Inception | Awaiting review | The intent `001-fleet-and-hr-letters` is elaborated in `memory-bank/intents/001-fleet-and-hr-letters/`: `requirements.md` (7 FRs, 5 NFR groups), `system-context.md` (C4 diagram), `units.md` (8 units), 8 unit briefs, 23 story files and 8 planned bolts under `memory-bank/bolts/`. The spec.md artifact validator reports zero issues. The last open item is human review. |
-| Implementation | In progress | V1 and V2 are built. The API serves `/health`, sign-in, the company and user endpoints, and the truck-document endpoints, with Swagger. Six bolts remain. |
-| Verification | In progress | 112 tests green across the two test projects — 21 domain-invariant tests and 91 API tests. Line coverage on the API project is 87.4%. |
+| Implementation | In progress | V1, V2 and V3 are built. The API serves `/health`, sign-in, the company and user endpoints, the truck-document endpoints and the versioned mobile trip surface, with Swagger. Five bolts remain. |
+| Verification | In progress | 139 tests green across the two test projects — 21 domain-invariant tests and 118 API tests. Line coverage on the API project is 86.3%. |
 
 ## The bolts
 
@@ -29,7 +29,7 @@ complete: V1 (access and tenancy) and V2 (fleet documents and expiry). The inten
 |---|---|---|---|
 | 001-access-and-tenancy | 001-access-and-tenancy | 001, 002, 003 | complete |
 | 002-fleet-documents-and-expiry | 002-fleet-documents-and-expiry | 004, 005, 006 | complete |
-| 003-trips | 003-trips | 007, 008, 009 | planned |
+| 003-trips | 003-trips | 007, 008, 009 | complete |
 | 004-letter-templates | 004-letter-templates | 010, 011, 012 | planned |
 | 005-letter-rules | 005-letter-rules | 013, 014, 015 | planned |
 | 006-letter-dispatch | 006-letter-dispatch | 016, 017, 018 | planned |
@@ -51,17 +51,21 @@ complete: V1 (access and tenancy) and V2 (fleet documents and expiry). The inten
 | 2026-12-11 | Docker for both the API and the database — a choice, not a module rule | `PROJECT.md` M6 |
 | 2026-12-11 | BMAD set up in the project: `_bmad/` created and committed, `core.output_folder` pointed at `aidlc-docs/` | `_bmad/config.toml` |
 | 2026-12-13 | The bearer token's lifetime is judged against the injected clock, not the system clock | `src/api/FleetManagement/Auth/ClockLifetimeValidator.cs`; `memory-bank/bolts/002-fleet-documents-and-expiry/ddd-03-test-report.md` |
+| 2026-12-13 | A retried trip creation is made harmless by a unique index and an insert-then-catch, not by an application check; a replay answers `200` | `docs/adr/0006`; `aidlc-docs/srs.md` §4.5; `PROJECT.md` O2 |
+| 2026-12-13 | All three documents block a trip, and the check runs at the assignment **and again at the start** | `aidlc-docs/srs.md` §4.6; `PROJECT.md` O6 |
+| 2026-12-13 | The API test project runs on SQLite, because EF Core's in-memory provider ignores unique indexes | `src/tests/FleetManagement.Api.Tests/Infrastructure/ApiFactory.cs`; `memory-bank/bolts/003-trips/ddd-03-test-report.md` |
 
 ## Open decisions
 
-O2–O7 in `PROJECT.md` §6 remain open. Each is settled with its reason in the SRS before the slice
+O3–O7 in `PROJECT.md` §6 remain open. Each is settled with its reason in the SRS before the slice
 that depends on it is written.
 
 ## Next
 
 1. **Confirm the inception** — the human review gate on
    `memory-bank/intents/001-fleet-and-hr-letters/inception-log.md`.
-2. **Bolt 003 — trips** — the `Trip` and `Driver` entities, the assignment and the start, and
-   the versioned mobile API. This is where the expiry rule from bolt 002 starts blocking.
-   The bolt is planned at `memory-bank/bolts/003-trips/bolt.md`.
+2. **Bolt 004 — letter templates** — the `LetterTemplate` entity, the plain-text `{{name}}`
+   renderer and the template endpoints. The renderer is a pure function, so it is the easiest
+   thing in the project to test and the easiest to get subtly wrong.
+   The bolt is planned at `memory-bank/bolts/004-letter-templates/bolt.md`.
 3. Each bolt updates this file as it lands.

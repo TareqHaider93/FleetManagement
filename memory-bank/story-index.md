@@ -28,9 +28,9 @@ its `aidlc-docs/stories/` counterpart.
 | 004 | Record a truck's licence, registration and insurance | E2 | V2 | R1 | 4 | complete | `aidlc-docs/stories/004-record-documents.md` |
 | 005 | Expiry status is computed in Dhaka time | E2 | V2 | R1 | 4 | complete | `aidlc-docs/stories/005-expiry-dhaka-time.md` |
 | 006 | An expired document blocks assignment and names the document | E2, E3 | V2, V3 | R1 | 4 | complete | `aidlc-docs/stories/006-expired-blocks.md` |
-| 007 | Assign a truck and a driver to a trip | E3 | V3 | R1, R2 | 3 | planned | `aidlc-docs/stories/007-assign-trip.md` |
-| 008 | A retried trip creation returns the original trip | E3 | V3 | R2 | 3 | planned | `aidlc-docs/stories/008-idempotent-trip.md` |
-| 009 | Start a trip through the versioned mobile API | E3 | V3 | R1, R2 | 4 | planned | `aidlc-docs/stories/009-start-trip-mobile.md` |
+| 007 | Assign a truck and a driver to a trip | E3 | V3 | R1, R2 | 3 | complete | `aidlc-docs/stories/007-assign-trip.md` |
+| 008 | A retried trip creation returns the original trip | E3 | V3 | R2 | 3 | complete | `aidlc-docs/stories/008-idempotent-trip.md` |
+| 009 | Start a trip through the versioned mobile API | E3 | V3 | R1, R2 | 4 | complete | `aidlc-docs/stories/009-start-trip-mobile.md` |
 | 010 | Create and edit a template as plain text | E4 | V4 | R6, R8 | 3 | planned | `aidlc-docs/stories/010-templates.md` |
 | 011 | A template renders in the driver's language | E4 | V4 | R8 | 4 | planned | `aidlc-docs/stories/011-render-bilingual.md` |
 | 012 | Template text is never executed | E4 | V4 | R6 | 2 | planned | `aidlc-docs/stories/012-templates-never-execute.md` |

@@ -43,8 +43,9 @@ make up
 ```
 
 The API listens on `http://localhost:8080`. It serves `/health`, the sign-in, company and user
-endpoints, the truck-document endpoints, and the Swagger UI. The remaining domain endpoints
-arrive with the vertical slices, in the order set out in `PROJECT.md` §8.4.
+endpoints, the truck-document endpoints, the trip and driver endpoints, the versioned mobile
+trip surface, and the Swagger UI. The remaining domain endpoints arrive with the vertical
+slices, in the order set out in `PROJECT.md` §8.4.
 
 To stop, use `make down` (keeps the database) or `make reset` (deletes it too).
 
@@ -107,7 +108,18 @@ curl -X POST http://localhost:8080/api/v1/mobile/v1/trips \
 ```
 
 Sending the same `Idempotency-Key` again returns the original trip rather than creating a second
-one — the uniqueness is enforced by the database.
+one — the uniqueness is enforced by the database. The first creation answers `201`; the replay
+answers `200`.
+
+A trip is refused if any of the truck's three documents has expired, and the refusal names each
+expired document with its type, number and expiry date. The check runs at the assignment **and
+again at the start**, because a document can expire in between.
+
+```bash
+# Start an assigned trip
+curl -X POST http://localhost:8080/api/v1/mobile/v1/trips/1/start \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
 
 Dates and deadlines are judged in Dhaka time (UTC+6), and timestamps are stored in UTC. Expiry is
 inclusive of the expiry date: a document whose expiry date is today is valid for the whole of that
