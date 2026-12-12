@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-12-13T00:00:00Z
-total_decisions: 10
+total_decisions: 11
 ---
 
 # Decision Index
@@ -16,6 +16,22 @@ every slice is built.
 ---
 
 ## Decisions
+
+### ADR-0011: A conflict is a conflict and a fault is a fault
+- **Status**: accepted
+- **Date**: 2026-12-13
+- **Path**: `docs/adr/0011-a-conflict-is-a-conflict-and-a-fault-is-a-fault.md`
+- **Summary**: A unique-index violation is a `409`; **every other** database failure is a `500`
+  with the internal body. The distinction is made by the existing `IUniqueViolationDetector`
+  seam, not by inspecting exception numbers inline — so it stays correct across providers and
+  stays proven by the trip-replay and rule-clash tests. `409` is the one code that asks the
+  client to act differently, so telling a client to reload when the database is down sends
+  the operator after a phantom concurrency problem. The error body's content type is
+  `application/json`, not `application/problem+json` — the body is the `{errors: [...]}`
+  shape, not a problem document. The documented status code set is `400`, `401`, `403`, `404`,
+  `409`, `422` and `500`.
+- **Read when**: changing the error handler, the status codes, the unique-violation
+  detection, the error body's content type, or any endpoint that can write and fail.
 
 ### ADR-0010: The dry run is a mode on the run route, and it gets its own status vocabulary
 - **Status**: accepted

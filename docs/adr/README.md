@@ -18,6 +18,7 @@ These ADRs carry the stack and database rationale that the module rules require 
 | [0008](0008-one-active-rule-per-company-and-trigger.md) | One active rule per company and trigger, by a filtered unique index | Accepted |
 | [0009](0009-measure-the-cool-down-from-the-last-successful-send.md) | The cool-down is measured from the last successful send | Accepted |
 | [0010](0010-the-dry-run-is-a-mode-on-the-run-route.md) | The dry run is a mode on the run route, with its own status vocabulary | Accepted |
+| [0011](0011-a-conflict-is-a-conflict-and-a-fault-is-a-fault.md) | A unique-index violation is a 409; every other database failure is a 500 | Accepted |
 
 ## Format of a new ADR
 

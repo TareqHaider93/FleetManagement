@@ -352,6 +352,50 @@ requires.
 `PROJECT.md` O3 is corrected: its intent is kept in full, but the route is the mode parameter
 rather than a separate path. Reason in `docs/adr/0010`.
 
+### 4.11 What each status code means
+
+**Decision.** The status code set is `400`, `401`, `403`, `404`, `409`, `422` and `500`.
+
+| Status | Means | The client's answer |
+|---|---|---|
+| `400` | The request is malformed | Fix the request |
+| `401` | The token is missing or not valid | Log in again |
+| `403` | The role does not allow it | Do not offer the action |
+| `404` | The record does not exist, **or belongs to another company** | Stop; do not look for it elsewhere |
+| `409` | The write was valid but **conflicted with the current state** | Reload and try again |
+| `422` | A field or a query parameter was wrong | Show the error against the named field |
+| `500` | The server faulted | Retry later; report it |
+
+A **unique-index violation** is a `409`. **Every other database failure is a `500`**, with the
+internal body — no detail about what failed reaches the client, and the exception itself is
+logged server-side with the request's method and path.
+
+**Reason.** `409` is the one code in the set that asks the client to *act differently*: reload
+and try again. That answer is only correct when the world really did change under a valid
+write. Answering `409` when the database is unreachable sends the operator after a phantom
+concurrency problem — reloading, retrying, blaming another user — while the actual fault, a
+dead connection pool, goes unreported because every symptom looks like a user conflict.
+
+The distinction is made by the `IUniqueViolationDetector` seam, which already answers "was that
+a uniqueness violation?" for each provider: SQL Server's 2601 and 2627 in the application,
+SQLite's 19 and 2067 in the test project. The detection is not re-implemented by inspecting
+exception numbers inline, because those numbers are provider-specific and a check written
+against one provider's silently does nothing on another. A provider with no configured detector
+reports nothing as a unique violation, so its unique violations fall to `500` — the safe
+direction, because the client is not told to retry something that will not succeed.
+
+**Consequence.** The error body's content type is `application/json`, not
+`application/problem+json`. The body is this API's own `{errors: [{field, code, message}]}`
+shape and has no `type`, `title` or `status` in it; advertising a problem document the body
+does not contain would make a generated client look for fields that are not there. RFC 9457
+`application/problem+json` is out of scope.
+
+**Consequence.** The `404` for "not there" and the `404` for "not yours" are **indistinguishable**.
+A test that asserted the message would be asserting that the two cases are told apart, which is
+the opposite of the rule.
+
+Reason in `docs/adr/0011`.
+
 ## 5. Module-wide rules that apply here
 
 | Rule | Value |
