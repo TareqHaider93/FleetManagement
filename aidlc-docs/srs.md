@@ -263,6 +263,47 @@ unambiguity is what §4.3's cool-down depends on.
 fold them into one rule and let the condition object carry the distinction. This is the price
 of the guarantee, and it is the right price: the alternative is two policies for one thing.
 
+### 4.9 What opens the cool-down window
+
+**Decision.** The cool-down window opens at the last **successful** send and at nothing else. A
+letter's send time is set only when the transport confirms the delivery, and the cool-down query
+reads **only the successful sends**. A failed send consumes nothing. A suppressed letter consumes
+nothing.
+
+**Reason.** §4.3 says the window runs from the last successful send, and the difference between
+that and the alternatives is the difference between a promise kept and a promise broken. The
+transport is outside the system's control: a mail server that is down for two hours would, under
+any rule that opens the window on the attempt or on the hand-over, consume the window for every
+driver in the company. Nobody would notice, because the letters would exist, their status would
+be `sent`, and their send times would be set — every one of them a letter that never arrived.
+
+The failure is worst exactly when it is most likely. An outage hits every driver at once, and it
+is the scenario the brief opens with: a warning letter is the only thing standing between the
+company and a lost client.
+
+**Why the status filter, and not the send time.** The cool-down query reads the sent rows over
+a filtered index on `(ClientCompanyId, DriverId, RuleId, TemplateId, Language)`. Filtering on
+the status rather than on a non-null send time is deliberate: the status is the fact, and the
+send time is a consequence of it. A letter that failed is not sent, and a letter that was
+suppressed is not sent, and neither opens a window.
+
+**The filter is written against the ordinal.** The status column holds an integer, so the
+index's filter names the ordinal of the `sent` state. A filter written against the wrong
+ordinal would match nothing, and the failure is silent and in the dangerous direction — the
+cool-down would stop suppressing, and every driver would be warned on every run. The mitigation
+is a test that asserts the **suppression**, not the index's existence: a filter that matched
+nothing would let the second letter through, and the test would fail.
+
+**Consequence.** A mail outage costs a warning letter's *timeliness*, not its existence. The
+next run sends it, because no successful send ever opened the window. The letter's history also
+tells the truth: a failed letter is `failed`, with its attempt rows and no send time, and an
+operator reading the log can tell "we warned him" from "we tried".
+
+**Consequence.** The letter needs two facts rather than one — a status and a send time — and
+they are written together, in the same save, only on success. A single field set at the moment
+the letter is handed to the transport is a *different design* with a worse failure mode, and it
+looks identical until the mail server is down.
+
 ## 5. Module-wide rules that apply here
 
 | Rule | Value |

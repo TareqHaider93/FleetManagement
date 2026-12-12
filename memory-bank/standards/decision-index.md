@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-12-13T00:00:00Z
-total_decisions: 8
+total_decisions: 9
 ---
 
 # Decision Index
@@ -16,6 +16,19 @@ every slice is built.
 ---
 
 ## Decisions
+
+### ADR-0009: The cool-down is measured from the last successful send
+- **Status**: accepted
+- **Date**: 2026-12-13
+- **Path**: `docs/adr/0009-measure-the-cool-down-from-the-last-successful-send.md`
+- **Summary**: The cool-down window opens only when the transport confirms a delivery. A letter's
+  send time is set only on success, and the cool-down query reads **only the successful sends** —
+  so a failed send consumes nothing, and a mail outage costs a warning letter's timeliness
+  rather than its existence. Measuring from the attempt, or from the hand-over to the transport,
+  would consume the window for every driver in the company during an outage, and nothing would
+  look wrong: the letters would exist, marked sent, and none of them would have arrived.
+- **Read when**: implementing or changing letter dispatch, the cool-down check, the letter's
+  status, the delivery-attempt history, or the `Letters` indexes.
 
 ### ADR-0008: One active rule per company and trigger, enforced by a filtered unique index
 - **Status**: accepted

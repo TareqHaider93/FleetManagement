@@ -131,7 +131,7 @@ These must be mirrored into the **SRS** (`aidlc-docs/…/srs.md`) once the BMAD 
 **Decision:**
 - **Cool-down = 30 days**, default per rule, overridable per rule in `cool_down_days` (0 allowed to disable).
 - **"Same letter" = same (client_company_id, driver_id, rule_id, letter_template_id, language).** Re-sending the same rule to the same driver within the cool-down window is suppressed; a **different rule, a different template or a changed language** is a different letter and is sent normally.
-- The window is measured from the **last successful send** (not last attempt), so failed deliveries do not consume the cool-down — otherwise a mail outage would silently suppress the next letter for a month.
+- The window is measured from the **last successful send** (not last attempt), so failed deliveries do not consume the cool-down — otherwise a mail outage would silently suppress the next letter for a month. The window opens only when the transport confirms, and the cool-down query reads **only the successful sends** — see `docs/adr/0009` and `aidlc-docs/srs.md` §4.9.
 - **Reason:** 30 days matches a warning letter's natural cadence — it is enough for a driver to renew and for HR to stop chasing, but short enough that a still-expired document is not left unremarked for a whole quarter. Keying on rule + template + language (rather than rule alone) keeps a licence warning and an insurance warning independent, and keying on *successful* send means a failed send is retried instead of being swallowed. See D5 for retries.
 
 ---

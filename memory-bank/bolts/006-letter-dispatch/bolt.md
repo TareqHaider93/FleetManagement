@@ -11,9 +11,11 @@ stories:
 created: 2026-12-11T00:00:00Z
 started: '2026-12-13T00:00:00Z'
 completed: null
-current_stage: design
+current_stage: implement
 stages_completed:
   - model
+  - design
+  - adr
 requires_bolts:
   - 001-access-and-tenancy
   - 004-letter-templates
@@ -62,7 +64,7 @@ retry-with-backoff path — with a test for each of the 13 acceptance criteria.
 
 - [x] **1. model**: Complete → ddd-01-domain-model.md
 - [x] **2. design**: Complete → ddd-02-technical-design.md
-- [ ] **3. implement**: Pending → src/api/
+- [x] **3. implement**: Complete → src/api/ (ADR 0009 recorded the cool-down's measurement point)
 - [ ] **4. test**: Pending → ddd-03-test-report.md
 
 ## Dependencies
