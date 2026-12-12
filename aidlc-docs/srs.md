@@ -304,6 +304,54 @@ they are written together, in the same save, only on success. A single field set
 the letter is handed to the transport is a *different design* with a worse failure mode, and it
 looks identical until the mail server is down.
 
+### 4.10 What a dry run is
+
+**Decision.** A dry run is a **mode on the rule run**, not a separate operation. The run route
+carries a `mode` query parameter — `POST /api/v1/letter-rules/{ruleId:int}/run?mode=dry` — whose
+default is `live`. An unknown value is a `422` naming the field `mode`, because a client that
+types `mode=diry` has asked for something that does not exist, and answering with a live run
+would send letters it did not mean to send.
+
+A dry run **renders the real letters and sends nothing**. It writes **no** `Letter` row, because
+a letter row is a statement that a letter existed — it was rendered, addressed and handed to the
+transport — and a dry run produces no such letter. It writes a `RuleRun` trace, in both modes,
+so "we only tested it" is an evidenced statement.
+
+A dry run **reads the cool-down but does not move it**. It evaluates the same guard with the
+same arguments and reports the letters a live run would have suppressed, with the same reasons —
+a preview that ignored the cool-down would show HR a letter queued for a driver who was already
+chased, and they would go and fix the wrong thing. The window moves only on a successful send,
+and a dry run has no successful send, so §4.9 applies unchanged: **read the cool-down, report the
+suppression, do not move the window.**
+
+A dry run's letters carry their **own status vocabulary** — `wouldSend` and `wouldSuppress` —
+which is deliberately not `LetterStatus`. No letter row exists for a preview, so `sent` would be
+a false statement in the contract and `suppressed` would suggest a letter that was held back when
+nothing was ever recorded.
+
+**Reason.** The preview and the real run must not be able to disagree, because the whole point of
+the preview is that a human reads it and decides. A second implementation of the matching, the
+cool-down check and the rendering would drift the moment one of them changed, and the drift would
+be invisible — the preview would look correct and the real run would do something else. One
+implementation with a flag, read at one branch, makes that impossible. The mode is a parameter
+rather than a route segment for the same reason: one operation in the OpenAPI document, one
+place to extend, one place to refuse an unknown value.
+
+The trace is written when the run **starts**, so a run that crashes leaves a row with a start and
+no end — which is the run most worth knowing about.
+
+**Consequence.** The dry run's response is a **different contract** from the live run's: it
+carries the subject and body of each letter, and its counts are honest — `sent` is 0 and
+`failed` is 0, because nothing was sent and the transport was never called.
+
+**Consequence.** The letter log carries **no** subject and **no** body. The dry run is a preview
+for one person who asked for it; the log is a record read over a shoulder. The asymmetry is
+deliberate, and it is the asymmetry the module's rule about not revealing data through a list
+requires.
+
+`PROJECT.md` O3 is corrected: its intent is kept in full, but the route is the mode parameter
+rather than a separate path. Reason in `docs/adr/0010`.
+
 ## 5. Module-wide rules that apply here
 
 | Rule | Value |

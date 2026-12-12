@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-12-13T00:00:00Z
-total_decisions: 9
+total_decisions: 10
 ---
 
 # Decision Index
@@ -16,6 +16,20 @@ every slice is built.
 ---
 
 ## Decisions
+
+### ADR-0010: The dry run is a mode on the run route, and it gets its own status vocabulary
+- **Status**: accepted
+- **Date**: 2026-12-13
+- **Path**: `docs/adr/0010-the-dry-run-is-a-mode-on-the-run-route.md`
+- **Summary**: The dry run is a `mode` query parameter on the existing run route
+  (`POST /api/v1/letter-rules/{ruleId:int}/run?mode=dry`, default `live`, unknown value → `422`),
+  not a separate path — so the preview and the real run are one implementation and cannot drift.
+  A dry run writes **no** letter row and moves **no** cool-down window, but it **does** read the
+  cool-down and report what a live run would suppress. Its letters carry a separate vocabulary —
+  `wouldSend` and `wouldSuppress` — because no letter row exists and `sent` would be a lie. The
+  dry run's text is returned; the log carries none, because a log is read over a shoulder.
+- **Read when**: implementing or changing the rule run, the dry-run mode, the cool-down's
+  behaviour under a preview, the letter log, or the `RuleRuns` trace.
 
 ### ADR-0009: The cool-down is measured from the last successful send
 - **Status**: accepted

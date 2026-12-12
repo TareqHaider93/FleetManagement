@@ -13,6 +13,11 @@ These ADRs carry the stack and database rationale that the module rules require 
 | [0003](0003-identity-and-jwt.md) | ASP.NET Core Identity with JWT bearer tokens | Accepted |
 | [0004](0004-single-api-project.md) | One API project, two test projects | Accepted |
 | [0005](0005-tenant-scoped-rows.md) | Tenant isolation by client-company column, not per-company database | Accepted |
+| [0006](0006-idempotency-by-unique-index-with-insert-then-catch.md) | Idempotency by a unique index, with insert-then-catch | Accepted |
+| [0007](0007-template-rendering-without-an-interpreter.md) | Template rendering without an interpreter | Accepted |
+| [0008](0008-one-active-rule-per-company-and-trigger.md) | One active rule per company and trigger, by a filtered unique index | Accepted |
+| [0009](0009-measure-the-cool-down-from-the-last-successful-send.md) | The cool-down is measured from the last successful send | Accepted |
+| [0010](0010-the-dry-run-is-a-mode-on-the-run-route.md) | The dry run is a mode on the run route, with its own status vocabulary | Accepted |
 
 ## Format of a new ADR
 
