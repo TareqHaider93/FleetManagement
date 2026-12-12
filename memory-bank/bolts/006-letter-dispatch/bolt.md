@@ -3,15 +3,15 @@ id: 006-letter-dispatch
 unit: 006-letter-dispatch
 intent: 001-fleet-and-hr-letters
 type: ddd-construction-bolt
-status: planned
+status: in-progress
 stories:
   - 016-send-letter
   - 017-cool-down-suppression
   - 018-retry-failed-send
 created: 2026-12-11T00:00:00Z
-started: null
+started: '2026-12-13T00:00:00Z'
 completed: null
-current_stage: null
+current_stage: model
 stages_completed: []
 requires_bolts:
   - 001-access-and-tenancy
