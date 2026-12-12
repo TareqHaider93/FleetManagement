@@ -230,6 +230,124 @@ Three letters are seeded. Letter 3 is the point of the seed: it has **no send ti
 company and for the same driver and rule as a successful send — so that driver is still due the
 letter, because the failed send consumed nothing.
 
+## Dry run
+
+A dry run is the same run with the transport withheld: it finds the drivers, renders the letters
+they would receive, and sends nothing.
+
+```bash
+# Dry run a rule — HR officers only
+curl -X POST 'http://localhost:8080/api/v1/letter-rules/1/run?mode=dry' \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
+
+The answer carries the counts and the letters themselves:
+
+```json
+{
+  "ruleId": 1,
+  "mode": "dry",
+  "matchedDrivers": 3,
+  "sent": 0,
+  "suppressed": 1,
+  "failed": 0,
+  "letters": [
+    {
+      "driverId": 1,
+      "driverName": "Rahim Uddin",
+      "templateId": 1,
+      "language": "en",
+      "status": "wouldSend",
+      "subject": "Your licence expires on 2026-12-30",
+      "body": "Dear Rahim Uddin, your licence DOC-0001 expires on 2026-12-30."
+    },
+    {
+      "driverId": 2,
+      "driverName": "Karim Mia",
+      "templateId": 1,
+      "language": "bn",
+      "status": "wouldSuppress",
+      "subject": null,
+      "body": null,
+      "suppressionReason": "A letter for this rule, template and language was already sent on 2026-11-20."
+    }
+  ]
+}
+```
+
+**The dry run renders the real letter, not a placeholder.** The driver's actual name, the actual
+expiry date, the actual sentence — because the question is whether the letter reads correctly for
+*this* driver, not whether the template has a name in it.
+
+**The dry run reads the cool-down but does not consume it.** It has to read it, or the preview
+would be a lie: HR would see a letter queued for a driver who was already chased, and would fix
+the wrong thing. But the window opens only on a successful send, and a preview is not a send.
+
+**The statuses are `wouldSend` and `wouldSuppress`, not the letter statuses.** A dry run writes
+no letter row, so there is no letter whose status could be reported — calling it `sent` would be
+a lie in the field name.
+
+**The run is recorded either way.** A `RuleRun` row carries the mode and the four counts, so
+"we only tested it" is an evidenced claim rather than an assertion. Two runs are seeded: one live
+over three drivers that sent two, and one dry over the same three that sent none.
+
+`mode` accepts `live` or `dry`. An absent or blank mode is a live run, so the older call still
+sends. Anything else is refused with a `422` that names the `mode` field.
+
+## The letter log
+
+The log is what HR reads to answer "did driver X get the letter, and when".
+
+```bash
+# Paged — 20 per page by default, 100 at most
+curl 'http://localhost:8080/api/v1/letters?page=1&pageSize=20' \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+
+# Filtered by driver, by rule, and by outcome
+curl 'http://localhost:8080/api/v1/letters?driverId=1&ruleId=1&status=sent' \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
+
+The answer carries the page and the total:
+
+```json
+{
+  "letters": [
+    {
+      "id": 1,
+      "driverId": 1,
+      "ruleId": 1,
+      "templateId": 1,
+      "language": "en",
+      "status": "sent",
+      "suppressionReason": null,
+      "sentAtUtc": "2026-12-08T09:14:22Z",
+      "createdAtUtc": "2026-12-08T09:14:21Z"
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 3
+}
+```
+
+`status` accepts `pending`, `sending`, `sent`, `suppressed` or `failed`. Anything else is refused
+with a `422` that names the `status` field; so is a `page` below 1 or a `pageSize` outside 1–100.
+
+**The log carries no subject and no body.** A letter's text is the driver's business, and a log is
+read over a shoulder. The dry run is the opposite — it is a preview for the person who asked for
+it, so it carries the text.
+
+**A suppressed letter appears with its reason.** A log entry with no reason is an unanswered
+question.
+
+**The log reads the table, it does not reconstruct.** The `Letter` row holds the subject and body
+as they were sent. Re-rendering from the current template would be wrong the moment HR edits a
+template — the log would show a letter that was never sent.
+
+**The log is scoped to your company**, and the scope is applied in the data-access layer rather
+than as a filter the endpoint writes.
+
 ## Test
 
 The whole suite runs in a container, so it behaves identically on a fresh clone:
