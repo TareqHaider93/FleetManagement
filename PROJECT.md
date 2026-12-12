@@ -156,14 +156,14 @@ These are the remaining "yours to decide" points surfaced while reading the brie
 | ID | Question | Decision |
 |---|---|---|
 | O1 | Mobile API versioning scheme | **Ratified 2026-12-11.** URL path prefix `/api/v1/mobile/v1/...`. The public REST surface is `/api/v1`; the mobile contract is versioned independently at `/mobile/v1`, so the two move apart without touching each other. Explicit in the path, so it is cacheable, visible in logs, and trivially documented in the OpenAPI file. `Accept` header versioning rejected — poor support on the phone clients this is for, and invisible in a URL that a driver app has to be configured with. |
-| O2 | Idempotency key transport for trip start | `Idempotency-Key` request header + `(client_company_id, key)` unique constraint; server returns the original trip on replay. |
+| O2 | Idempotency key transport for trip start | **Ratified 2026-12-13.** `Idempotency-Key` request header + a unique index on `(client_company_id, key)`; the server returns the original trip with `200` on a replay. The order is insert-then-catch, not check-then-insert, because the latter has a race window between the two statements. The key is required — a missing one is a `422` naming the header. Reason in `srs.md` §4.5 and `docs/adr/0006`. |
 | O3 | Dry-run semantics | `POST /letter-rules/{id}/dry-run` returns the rendered letters (both languages) for a given driver set, sends nothing, and is **logged as a dry run** so HR can act on the output. |
 | O4 | Mail transport | Pluggable `Mailer` interface with a console/file transport for dev + seed, so the app runs with no external dependency; retry with backoff handled by a jobs table, not in-request. |
 | O5 | Rule authoring surface | Rules created/edited via the REST API (HR role) — no separate admin UI in scope; templates likewise edited via API and stored as plain text with `{{placeholder}}` substitution. |
-| O6 | Which documents block a trip | Licence, registration and insurance all block; the driver-facing error names each expired document. |
+| O6 | Which documents block a trip | **Ratified 2026-12-13.** Licence, registration and insurance all block, at the assignment **and again at the start** — a document can expire between the two. The driver-facing error is a `409` naming **every** expired document with its type, number and expiry date. Reason in `srs.md` §4.6. |
 | O7 | Seed data scope | 1 depot, 3 client companies, a handful of trucks/drivers/expired docs (not the full 80/110), plus sample rules and templates in both languages. |
 
-O2–O7 remain open until the slice that needs them starts; each is settled with its reason in the SRS before the code that depends on it is written.
+O2–O7 remain open until the slice that needs them starts; each is settled with its reason in the SRS before the code that depends on it is written. **O2 and O6 were ratified on 2026-12-13** by the trips slice, which is the first slice that depends on them.
 
 ---
 

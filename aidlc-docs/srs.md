@@ -62,7 +62,7 @@ operational surface for a boundary the scoped data-access layer already enforces
 | FR5 | A dry run of any rule renders letters and sends nothing |
 | FR6 | Templates are plain text and are never executed |
 
-## 4. The four decisions the brief leaves open
+## 4. The decisions the brief leaves open
 
 Each is stated here with the choice and the reason, as the module rules require.
 
@@ -125,6 +125,61 @@ A path prefix is explicit in the URL a driver app is configured with, visible in
 cacheable, and needs no header negotiation that the phone's HTTP stack might not support. The
 `Accept`-header scheme was rejected for exactly that reason. Putting the mobile version in its own
 segment rather than reusing `/api/v1` is what makes the two surfaces independently versionable.
+
+### 4.5 How a retried trip creation is made harmless
+
+**Decision.** Trip creation carries an `Idempotency-Key` request header. The key is required on
+the mobile surface — a missing or blank key is a `422` naming the header, not a silently
+non-idempotent trip. The key is held unique **per client company** by a database unique index
+on `(ClientCompanyId, IdempotencyKey)`, so two companies may use the same key without
+colliding.
+
+The order is **insert-then-catch**. The insert is attempted; if it violates the unique index, the
+original trip is fetched by the key and returned with **`200`**. A first creation answers
+`201`.
+
+**Reason.** The brief says a retry must never create a second trip, and the driver app's whole
+reason for sending a key is a network that drops signals. An application check — "does a trip with
+this key exist?" followed by an insert — has a race window between the two statements: two
+concurrent requests both see nothing, both insert, and two trips exist. Only a database
+constraint closes that window, because the constraint is what decides. This is the same reasoning
+as §4.2's clash prevention: a uniqueness constraint is stronger than checking at runtime.
+
+The `200`-versus-`201` distinction is what makes a replay legible to the phone. The response
+bodies of a new trip and a replay are the same trip, so without the status code the app cannot
+tell a first submission from a repeat — and would show the driver a "trip created" confirmation
+for something it had already recorded.
+
+Making the key **required** rather than optional closes the hole where a phone that forgot the
+header would get a non-idempotent trip. The failure is loud and names the header, so the
+mistake is found in development rather than in a driver's complaint.
+
+**Consequence.** The key is scoped to a company, never globally unique, so the lookup that
+answers a replay must be scoped the same way. The replay path adds no extra query in the common
+case: the insert's outcome says whether it was new.
+
+### 4.6 Which documents block a trip
+
+**Decision.** All three legal documents — the driving licence, the vehicle registration and the
+insurance certificate — block both the assignment and the trip start. The refusal is a `409` and
+it names **every** expired document, with its type, its number and the day it expired.
+
+The check runs at the assignment **and again at the start**. A document can expire between the
+two, so the start re-reads the truck's documents rather than trusting the assignment.
+
+**Reason.** The brief's incident was a truck that left with an expired licence and expired
+insurance, and the police stopped it. Blocking only the assignment would close half the hole:
+the assignment happens at the depot in the morning and the truck may leave hours later, on a
+document that expired in between. The two checks are cheap — one indexed read — and the second
+one is the one that matches the moment the risk is real.
+
+Naming **every** expired document rather than the first one is what makes the refusal actionable.
+A driver who is handed "your insurance expired" and then "your licence expired" makes two trips
+to the office; a driver handed both at once makes one.
+
+**Consequence.** The refusal is `409` and not `422`. The request is well-formed and the caller is
+allowed to make it, but the truck's current state forbids it — `422` would blame the request and
+`403` would say the caller may not do this at all, and neither is true.
 
 ## 5. Module-wide rules that apply here
 

@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-11T00:00:00Z
-total_decisions: 5
+last_updated: 2026-12-13T00:00:00Z
+total_decisions: 6
 ---
 
 # Decision Index
@@ -16,6 +16,17 @@ every slice is built.
 ---
 
 ## Decisions
+
+### ADR-0006: Idempotency by a unique index, with insert-then-catch
+- **Status**: accepted
+- **Date**: 2026-12-13
+- **Path**: `docs/adr/0006-idempotency-by-unique-index-with-insert-then-catch.md`
+- **Summary**: A retry never creates a second trip because the uniqueness lives in a database
+  index on `(ClientCompanyId, IdempotencyKey)`, and the insert itself is the test — the
+  application catches the unique violation and returns the original trip with `200`. The failed
+  entity is detached, so the replay works inside the request that produced it.
+- **Read when**: implementing or changing trip creation, adding an idempotent endpoint, or
+  touching the `Trips` unique index.
 
 ### ADR-0005: Tenant isolation by a `ClientCompanyId` column
 - **Status**: accepted
