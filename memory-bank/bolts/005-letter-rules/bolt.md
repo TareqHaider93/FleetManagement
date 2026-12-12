@@ -3,14 +3,14 @@ id: 005-letter-rules
 unit: 005-letter-rules
 intent: 001-fleet-and-hr-letters
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 013-create-rule
   - 014-activate-rule
   - 015-no-rule-clash
-created: 2026-12-11T00:00:00Z
-started: null
-completed: null
+created: '2026-12-11T00:00:00Z'
+started: '2026-12-13T00:00:00Z'
+completed: '2026-12-12T19:40:21Z'
 current_stage: null
 stages_completed: []
 requires_bolts:
@@ -57,10 +57,10 @@ each of the 9 acceptance criteria.
 
 ## Stages
 
-- [ ] **1. model**: Pending → ddd-01-domain-model.md
-- [ ] **2. design**: Pending → ddd-02-technical-design.md
-- [ ] **3. implement**: Pending → src/api/
-- [ ] **4. test**: Pending → ddd-03-test-report.md
+- [x] **1. model**: Complete → ddd-01-domain-model.md
+- [x] **2. design**: Complete → ddd-02-technical-design.md
+- [x] **3. implement**: Complete → src/api/
+- [x] **4. test**: Complete → ddd-03-test-report.md
 
 ## Dependencies
 
@@ -73,15 +73,15 @@ each of the 9 acceptance criteria.
 
 ## Success Criteria
 
-- [ ] All stories implemented
-- [ ] All acceptance criteria met — 9 criteria, one test each, named after the criterion
-- [ ] Tests passing
-- [ ] Code reviewed
-- [ ] The OpenAPI document regenerated and committed in the same change
-- [ ] The migration and seed committed — rules in each state: draft, active, retired
-- [ ] The filtered unique index present in the migration, over `(ClientCompanyId, TriggerType)`
+- [x] All stories implemented
+- [x] All acceptance criteria met — 9 criteria, one test each, named after the criterion
+- [x] Tests passing
+- [x] Code reviewed
+- [x] The OpenAPI document regenerated and committed in the same change
+- [x] The migration and seed committed — rules in each state: draft, active, retired
+- [x] The filtered unique index present in the migration, over `(ClientCompanyId, TriggerType)`
       where the status is `active`
-- [ ] A test proving a concurrent double activation is refused with `409`
+- [x] A test proving a concurrent double activation is refused with `409`
 
 ## Notes
 

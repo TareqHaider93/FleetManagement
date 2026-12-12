@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-12-13T00:00:00Z
-total_decisions: 7
+total_decisions: 8
 ---
 
 # Decision Index
@@ -16,6 +16,20 @@ every slice is built.
 ---
 
 ## Decisions
+
+### ADR-0008: One active rule per company and trigger, enforced by a filtered unique index
+- **Status**: accepted
+- **Date**: 2026-12-13
+- **Path**: `docs/adr/0008-one-active-rule-per-company-and-trigger.md`
+- **Summary**: The clash key is `(ClientCompanyId, TriggerType)` — the threshold is **not** part
+  of it, so changing a threshold means activating a replacement, which retires the previous
+  rule in the same transaction with a retirement date. The guarantee is a filtered unique index
+  over the active rows, not an application check, because an application check has a race window
+  between the check and the write. `PROJECT.md` D2 was corrected: it had carried the threshold in
+  the key, which contradicted story 015 and would have let two rules for one trigger both stay
+  active.
+- **Read when**: implementing or changing rule creation, activation or the rule evaluator,
+  adding a trigger type, or touching the `LetterRules` indexes.
 
 ### ADR-0007: Template rendering without an interpreter
 - **Status**: accepted

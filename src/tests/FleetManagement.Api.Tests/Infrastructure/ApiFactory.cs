@@ -5,6 +5,7 @@ using FleetManagement.Data.Seed;
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Letters;
+using FleetManagement.Domain.Rules;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Domain.Trips;
 using FleetManagement.Trips;
@@ -353,6 +354,52 @@ public class ApiFactory : WebApplicationFactory<Program>
             BodyEn = bodyEn,
             BodyBn = bodyBn,
             CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await db.SaveChangesAsync();
+
+        return id;
+    }
+
+    /// <summary>
+    /// Creates a letter rule owned by a client company. The rule is data — a trigger, a
+    /// threshold, a severity, a cool-down and a whitelisted condition object — and the
+    /// condition is stored as given.
+    /// </summary>
+    public async Task<int> SeedRuleAsync(
+        int id,
+        int clientCompanyId,
+        string name,
+        TriggerType triggerType,
+        int letterTemplateId,
+        RuleStatus status = RuleStatus.Draft,
+        int thresholdDays = 30,
+        int coolDownDays = 30,
+        RuleSeverity severity = RuleSeverity.Warning,
+        string conditionJson = "{}")
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+        if (await db.LetterRules.AnyAsync(rule => rule.Id == id))
+        {
+            return id;
+        }
+
+        db.LetterRules.Add(new LetterRule
+        {
+            Id = id,
+            ClientCompanyId = clientCompanyId,
+            Name = name,
+            TriggerType = triggerType,
+            ThresholdDays = thresholdDays,
+            Severity = severity,
+            CoolDownDays = coolDownDays,
+            ConditionJson = conditionJson,
+            LetterTemplateId = letterTemplateId,
+            Status = status,
+            CreatedAtUtc = DateTime.UtcNow,
+            ActivatedAtUtc = status == RuleStatus.Draft ? null : DateTime.UtcNow
         });
 
         await db.SaveChangesAsync();

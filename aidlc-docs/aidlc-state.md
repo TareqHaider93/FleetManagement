@@ -8,10 +8,10 @@ module instructions require it to stay current.
 
 **Project:** FleetManagement — HR module, project-3 (Fleet and HR letters)
 **Repo:** TareqHaider93/FleetManagement (recorded in `SUBMISSION.md`; not yet created or pushed)
-**Current stage:** Construction — in progress. Four of the eight planned bolts are built and
-complete: V1 (access and tenancy), V2 (fleet documents and expiry), V3 (trips) and V4 (letter
-templates). The intent `001-fleet-and-hr-letters` remains open because four units are still to
-be built.
+**Current stage:** Construction — in progress. Five of the eight planned bolts are built and
+complete: V1 (access and tenancy), V2 (fleet documents and expiry), V3 (trips), V4 (letter
+templates) and V5 (letter rules). The intent `001-fleet-and-hr-letters` remains open because
+three units are still to be built.
 
 ## Stages
 
@@ -21,8 +21,8 @@ be built.
 | Design | Done | Architecture diagram and ERD as Mermaid in `aidlc-docs/inception/application-design/`, with the class diagram, three state machines and three sequence diagrams in `uml.md` beside them. Stack and its rationale in `docs/adr/0001`–`0005`. |
 | Stories | Done | 23 stories with Given/When/Then criteria in `aidlc-docs/stories/`, each traced to a requirement. Cross-referenced from `memory-bank/story-index.md`. |
 | Inception | Awaiting review | The intent `001-fleet-and-hr-letters` is elaborated in `memory-bank/intents/001-fleet-and-hr-letters/`: `requirements.md` (7 FRs, 5 NFR groups), `system-context.md` (C4 diagram), `units.md` (8 units), 8 unit briefs, 23 story files and 8 planned bolts under `memory-bank/bolts/`. The spec.md artifact validator reports zero issues. The last open item is human review. |
-| Implementation | In progress | V1, V2, V3 and V4 are built. The API serves `/health`, sign-in, the company and user endpoints, the truck-document endpoints, the versioned mobile trip surface and the letter-template endpoints, with Swagger. Four bolts remain. |
-| Verification | In progress | 169 tests green across the two test projects — 37 domain-invariant tests and 132 API tests. Line coverage on the API project is 85.5%. |
+| Implementation | In progress | V1, V2, V3, V4 and V5 are built. The API serves `/health`, sign-in, the company and user endpoints, the truck-document endpoints, the versioned mobile trip surface, the letter-template endpoints and the letter-rule endpoints, with Swagger. Three bolts remain. |
+| Verification | In progress | 214 tests green across the two test projects — 60 domain-invariant tests and 154 API tests. Line coverage on the API project is 85.1%. |
 
 ## The bolts
 
@@ -32,7 +32,7 @@ be built.
 | 002-fleet-documents-and-expiry | 002-fleet-documents-and-expiry | 004, 005, 006 | complete |
 | 003-trips | 003-trips | 007, 008, 009 | complete |
 | 004-letter-templates | 004-letter-templates | 010, 011, 012 | complete |
-| 005-letter-rules | 005-letter-rules | 013, 014, 015 | planned |
+| 005-letter-rules | 005-letter-rules | 013, 014, 015 | complete |
 | 006-letter-dispatch | 006-letter-dispatch | 016, 017, 018 | planned |
 | 007-dry-run-and-log | 007-dry-run-and-log | 019, 020 | planned |
 | 008-api-contract | 008-api-contract | 021, 022, 023 | planned |
@@ -56,6 +56,7 @@ be built.
 | 2026-12-13 | All three documents block a trip, and the check runs at the assignment **and again at the start** | `aidlc-docs/srs.md` §4.6; `PROJECT.md` O6 |
 | 2026-12-13 | The API test project runs on SQLite, because EF Core's in-memory provider ignores unique indexes | `src/tests/FleetManagement.Api.Tests/Infrastructure/ApiFactory.cs`; `memory-bank/bolts/003-trips/ddd-03-test-report.md` |
 | 2026-12-13 | A letter template is rendered by a literal scan for `{{name}}` with no interpreter in the path; the caller supplies the known placeholder names separately from the values | `docs/adr/0007`; `aidlc-docs/srs.md` §4.7 |
+| 2026-12-13 | The rule clash key is `(ClientCompanyId, TriggerType)` — the threshold is **not** part of it; the guarantee is a filtered unique index over the active rows | `docs/adr/0008`; `aidlc-docs/srs.md` §4.8; `PROJECT.md` D2 (corrected) |
 
 ## Open decisions
 
@@ -66,8 +67,9 @@ that depends on it is written.
 
 1. **Confirm the inception** — the human review gate on
    `memory-bank/intents/001-fleet-and-hr-letters/inception-log.md`.
-2. **Bolt 005 — letter rules** — the `LetterRule` entity, the validation that keeps a rule
-   from pointing at a template that cannot render in both languages, and the filtered unique
-   index that keeps two active rules from clashing for the same trigger.
-   The bolt is planned at `memory-bank/bolts/005-letter-rules/bolt.md`.
+2. **Bolt 006 — letter dispatch** — the evaluator that reads the active rule and finds the
+   drivers it matches, the `IMailer` seam with its console transport, the cool-down measured
+   from the last successful send, and the in-request retry that does not consume the
+   cool-down.
+   The bolt is planned at `memory-bank/bolts/006-letter-dispatch/bolt.md`.
 3. Each bolt updates this file as it lands.

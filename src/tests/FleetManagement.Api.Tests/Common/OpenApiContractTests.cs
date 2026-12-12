@@ -57,7 +57,10 @@ public class OpenApiContractTests : IClassFixture<Infrastructure.ApiFactory>
             "/api/v1/mobile/v1/trips",
             "/api/v1/mobile/v1/trips/{tripId}/start",
             "/api/v1/letter-templates",
-            "/api/v1/letter-templates/{templateId}"
+            "/api/v1/letter-templates/{templateId}",
+            "/api/v1/letter-rules",
+            "/api/v1/letter-rules/{ruleId}",
+            "/api/v1/letter-rules/{ruleId}/activate"
         };
 
         document.Paths.Keys.Should().BeEquivalentTo(expectedRoutes);

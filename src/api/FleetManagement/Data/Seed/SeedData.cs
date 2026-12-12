@@ -1,5 +1,6 @@
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
+using FleetManagement.Domain.Rules;
 using FleetManagement.Domain.Trips;
 
 namespace FleetManagement.Data.Seed;
@@ -224,7 +225,108 @@ public static class SeedData
 
             ধন্যবাদ,
             অ্যাকমি লজিস্টিকস
+            """),
+
+        // The template of the second client company. A rule belongs to a company, so Blue Ocean
+        // needs a template of its own to point at.
+        new(
+            5,
+            2,
+            "licence_expiring_warning",
+            "Your driving licence expires on {{ExpiryDate}}",
+            "আপনার ড্রাইভিং লাইসেন্স {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে",
+            """
+            Dear {{DriverName}},
+
+            Your driving licence ({{DocumentNumber}}) for truck {{PlateNumber}} expires on {{ExpiryDate}}.
+            Please renew it before that date.
+
+            Thank you,
+            Blue Ocean Transport
+            """,
+            """
+            প্রিয় {{DriverName}},
+
+            {{PlateNumber}} নম্বর ট্রাকের ড্রাইভিং লাইসেন্স ({{DocumentNumber}}) {{ExpiryDate}} তারিখে মেয়াদ শেষ হবে।
+            অনুগ্রহ করে সেই তারিখের আগে লাইসেন্স নবায়ন করুন।
+
+            ধন্যবাদ,
+            ব্লু ওশান ট্রান্সপোর্ট
             """)
+    ];
+
+    /// <summary>
+    /// The seeded letter rules. There is one in each lifecycle state, so the states are visible
+    /// in the running system and not only in a test.
+    /// </summary>
+    /// <remarks>
+    /// The fourth row is the point of the seed: the **same trigger, the same rule name, two
+    /// companies, both active**. That is the per-company scoping visible in the running system
+    /// rather than only in a test.
+    ///
+    /// Rule 3 is retired with a retirement date, so the "retired, not deleted" truth is visible
+    /// too. Rule 2 is a draft for a trigger that already has an active rule, which is the
+    /// ordinary way a policy change starts.
+    /// </remarks>
+    public static readonly LetterRuleSeed[] LetterRules =
+    [
+        new(
+            1,
+            1,
+            "licence_expiring_30_days",
+            TriggerType.LicenceExpiring,
+            30,
+            RuleSeverity.Warning,
+            30,
+            "{}",
+            1,
+            RuleStatus.Active,
+            null),
+
+        // A draft for a trigger that already has an active rule. It cannot fire until it is
+        // activated, and activating it retires rule 1.
+        new(
+            2,
+            1,
+            "licence_expiring_60_days",
+            TriggerType.LicenceExpiring,
+            60,
+            RuleSeverity.Info,
+            60,
+            "{}",
+            1,
+            RuleStatus.Draft,
+            null),
+
+        // Retired with its retirement date. The rule table is the evidence that the policy
+        // changed and when.
+        new(
+            3,
+            1,
+            "insurance_expired_notice",
+            TriggerType.InsuranceExpired,
+            0,
+            RuleSeverity.Critical,
+            30,
+            "{}",
+            2,
+            RuleStatus.Retired,
+            -30),
+
+        // The same trigger and the same rule name as rule 1, in a different company, and both
+        // are active. The company is part of the clash key.
+        new(
+            4,
+            2,
+            "licence_expiring_30_days",
+            TriggerType.LicenceExpiring,
+            30,
+            RuleSeverity.Warning,
+            30,
+            "{}",
+            5,
+            RuleStatus.Active,
+            null)
     ];
 }
 
@@ -286,4 +388,35 @@ public sealed record LetterTemplateSeed(
     string SubjectBn,
     string BodyEn,
     string BodyBn);
+
+/// <summary>
+/// A seeded letter rule. The rule is data — a trigger, a threshold, a severity, a cool-down and
+/// a whitelisted condition object — and never code.
+/// </summary>
+/// <param name="Id">The rule's id.</param>
+/// <param name="ClientCompanyId">The company that owns the rule.</param>
+/// <param name="Name">The human key, unique within the company.</param>
+/// <param name="TriggerType">What fires the rule.</param>
+/// <param name="ThresholdDays">How far ahead the rule fires.</param>
+/// <param name="Severity">How serious the warning is.</param>
+/// <param name="CoolDownDays">The gap between two letters to the same driver.</param>
+/// <param name="ConditionJson">The whitelisted condition object, as JSON.</param>
+/// <param name="LetterTemplateId">The template the rule sends.</param>
+/// <param name="Status">Where the rule is in its lifecycle.</param>
+/// <param name="RetiredOffsetDays">
+/// The retirement date, as an offset in days from the seeded day, or null when the rule has
+/// not been retired.
+/// </param>
+public sealed record LetterRuleSeed(
+    int Id,
+    int ClientCompanyId,
+    string Name,
+    TriggerType TriggerType,
+    int ThresholdDays,
+    RuleSeverity Severity,
+    int CoolDownDays,
+    string ConditionJson,
+    int LetterTemplateId,
+    RuleStatus Status,
+    int? RetiredOffsetDays);
 

@@ -44,8 +44,9 @@ make up
 
 The API listens on `http://localhost:8080`. It serves `/health`, the sign-in, company and user
 endpoints, the truck-document endpoints, the trip and driver endpoints, the versioned mobile
-trip surface, the letter-template endpoints, and the Swagger UI. The remaining domain endpoints
-arrive with the vertical slices, in the order set out in `PROJECT.md` §8.4.
+trip surface, the letter-template endpoints, the letter-rule endpoints, and the Swagger UI. The
+remaining domain endpoints arrive with the vertical slices, in the order set out in
+`PROJECT.md` §8.4.
 
 To stop, use `make down` (keeps the database) or `make reset` (deletes it too).
 
@@ -156,6 +157,41 @@ Four templates are seeded: `licence_expiring_warning`, `insurance_expiring_warni
 `registration_expired_notice` and `script_looks_alike_template` — the last one whose body reads
 like script, so the property that stored text is never executed is visible in the running system
 and not only in a test.
+
+## Letter rules
+
+An HR rule is **data, not code**: a trigger, a threshold in days, a severity, a letter template,
+a cool-down in days and a condition object with whitelisted keys. HR changes when a warning is
+sent without a deployment.
+
+```bash
+# The rules of the caller's company (V5)
+curl http://localhost:8080/api/v1/letter-rules \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+
+# Activate a draft rule — HR officers only
+curl -X POST http://localhost:8080/api/v1/letter-rules/2/activate \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
+
+The guarantee that matters: **at most one active rule per company and trigger.** It is a filtered
+unique index on `(ClientCompanyId, TriggerType)` over the active rows, not an application check —
+two requests landing at the same instant cannot both win. The threshold is deliberately *not* part
+of the key: a changed threshold is a policy change made by activating a replacement, and the
+previous rule is retired with a date. The rule table is therefore the history.
+
+Activation retires rather than deletes, and validates again — the template can be edited in
+between, and a rule that would render an empty Bangla letter must not become active.
+
+Four rules are seeded, one in each lifecycle state plus the per-company case. Rule 4 is the point
+of the fourth row: **the same trigger, the same rule name, two companies, both active.**
+
+| Id | Company | Name | Trigger | Status |
+|---|---|---|---|---|
+| 1 | Acme | `licence_expiring_30_days` | `licenceExpiring` | active |
+| 2 | Acme | `licence_expiring_60_days` | `licenceExpiring` | draft |
+| 3 | Acme | `insurance_expired_notice` | `insuranceExpired` | retired |
+| 4 | Blue Ocean | `licence_expiring_30_days` | `licenceExpiring` | active |
 
 ## Test
 

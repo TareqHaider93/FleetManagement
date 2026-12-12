@@ -219,6 +219,71 @@ namespace FleetManagement.Data.Migrations
                     b.ToTable("LetterTemplates", (string)null);
                 });
 
+            modelBuilder.Entity("FleetManagement.Domain.Rules.LetterRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ActivatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ClientCompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConditionJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CoolDownDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LetterTemplateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("RetiredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ThresholdDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TriggerType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientCompanyId");
+
+                    b.HasIndex("LetterTemplateId");
+
+                    b.HasIndex("ClientCompanyId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LetterRules_ClientCompany_Name");
+
+                    b.HasIndex("ClientCompanyId", "TriggerType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LetterRules_Active_Company_Trigger")
+                        .HasFilter("Status = 1");
+
+                    b.ToTable("LetterRules", (string)null);
+                });
+
             modelBuilder.Entity("FleetManagement.Domain.Tenancy.ApplicationRole", b =>
                 {
                     b.Property<string>("Id")
@@ -537,6 +602,15 @@ namespace FleetManagement.Data.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("FleetManagement.Domain.Rules.LetterRule", b =>
+                {
+                    b.HasOne("FleetManagement.Domain.Letters.LetterTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("LetterTemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FleetManagement.Domain.Tenancy.ApplicationUser", b =>

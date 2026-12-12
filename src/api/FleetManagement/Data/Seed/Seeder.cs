@@ -2,6 +2,7 @@ using FleetManagement.Auth;
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
 using FleetManagement.Domain.Letters;
+using FleetManagement.Domain.Rules;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Domain.Trips;
 using Microsoft.AspNetCore.Identity;
@@ -31,6 +32,7 @@ public sealed class Seeder(
         await LinkDriverUsersAsync(cancellationToken);
         await SeedTripsAsync(cancellationToken);
         await SeedLetterTemplatesAsync(cancellationToken);
+        await SeedLetterRulesAsync(cancellationToken);
     }
 
     private async Task SeedCompaniesAsync(CancellationToken cancellationToken)
@@ -353,6 +355,59 @@ public sealed class Seeder(
             // The template's text is not logged. A template body may name a position or a person
             // by title, and the module rule says the logs carry no personal data.
             logger.LogInformation("Seeded letter template {TemplateId}", seed.Id);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the letter rules. There is one in each lifecycle state, so the states are visible
+    /// in the running system and not only in a test.
+    /// </summary>
+    /// <remarks>
+    /// The seeded rules respect the clash key: at most one active rule per company and trigger.
+    /// Rule 1 is active for Acme's licence-expiring trigger and rule 2 is a draft for the same
+    /// trigger, and rule 4 is active for Blue Ocean's — the same trigger, the same name, a
+    /// different company. Rule 3 is retired, and keeps its retirement date.
+    ///
+    /// The rule's name and its condition object are not logged. The name is HR's wording, and
+    /// the condition object can carry a driver id.
+    /// </remarks>
+    private async Task SeedLetterRulesAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in SeedData.LetterRules)
+        {
+            var existing = await db.LetterRules
+                .FirstOrDefaultAsync(candidate => candidate.Id == seed.Id, cancellationToken);
+
+            if (existing is not null)
+            {
+                continue;
+            }
+
+            db.LetterRules.Add(new LetterRule
+            {
+                Id = seed.Id,
+                ClientCompanyId = seed.ClientCompanyId,
+                Name = seed.Name,
+                TriggerType = seed.TriggerType,
+                ThresholdDays = seed.ThresholdDays,
+                Severity = seed.Severity,
+                CoolDownDays = seed.CoolDownDays,
+                ConditionJson = seed.ConditionJson,
+                LetterTemplateId = seed.LetterTemplateId,
+                Status = seed.Status,
+                CreatedAtUtc = clock.UtcNow,
+                ActivatedAtUtc = seed.Status == RuleStatus.Draft ? null : clock.UtcNow,
+                RetiredAtUtc = seed.RetiredOffsetDays.HasValue
+                    ? clock.UtcNow.AddDays(seed.RetiredOffsetDays.Value)
+                    : null
+            });
+
+            logger.LogInformation(
+                "Seeded letter rule {RuleId} for trigger {TriggerType}",
+                seed.Id,
+                seed.TriggerType);
         }
 
         await db.SaveChangesAsync(cancellationToken);

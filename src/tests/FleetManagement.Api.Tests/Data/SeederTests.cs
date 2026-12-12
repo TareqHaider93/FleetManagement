@@ -4,6 +4,7 @@ using FleetManagement.Data;
 using FleetManagement.Data.Seed;
 using FleetManagement.Domain.Drivers;
 using FleetManagement.Domain.Fleet;
+using FleetManagement.Domain.Rules;
 using FleetManagement.Domain.Tenancy;
 using FleetManagement.Domain.Trips;
 using FleetManagement.Fleet;
@@ -124,10 +125,12 @@ public class SeederTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var drivers = await db.Drivers.CountAsync();
         var trips = await db.Trips.CountAsync();
         var templates = await db.LetterTemplates.CountAsync();
+        var rules = await db.LetterRules.CountAsync();
 
         drivers.Should().Be(SeedData.Drivers.Length);
         trips.Should().Be(SeedData.Trips.Length);
         templates.Should().Be(SeedData.LetterTemplates.Length);
+        rules.Should().Be(SeedData.LetterRules.Length);
     }
 
     // The seeded trucks belong to the companies the seed names.
@@ -375,5 +378,85 @@ public class SeederTests(ApiFactory factory) : IClassFixture<ApiFactory>
         template.BodyEn.Should().Contain("$(whoami)");
         template.BodyEn.Should().Contain("<script>alert(1)</script>");
         template.BodyEn.Should().Contain("{{DrivrName}}");
+    }
+
+    // The seeded rules cover the states that matter: draft, active and retired.
+    [Fact]
+    public async Task the_seeded_rules_cover_the_draft_the_active_and_the_retired_case()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var rules = await db.LetterRules.ToListAsync();
+
+        rules.Should().HaveCount(SeedData.LetterRules.Length);
+        rules.Should().Contain(rule => rule.Status == RuleStatus.Draft && rule.ActivatedAtUtc == null);
+        rules.Should().Contain(rule => rule.Status == RuleStatus.Active && rule.ActivatedAtUtc != null);
+        rules.Should().Contain(rule => rule.Status == RuleStatus.Retired && rule.RetiredAtUtc != null);
+    }
+
+    // The seeded rules respect the clash key: at most one active rule per company and trigger.
+    [Fact]
+    public async Task the_seeded_rules_hold_at_most_one_active_rule_per_company_and_trigger()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var active = await db.LetterRules
+            .Where(rule => rule.Status == RuleStatus.Active)
+            .ToListAsync();
+
+        // The company and the trigger together are the clash key, so no pair may repeat.
+        active
+            .Select(rule => $"{rule.ClientCompanyId}:{rule.TriggerType}")
+            .Should().OnlyHaveUniqueItems();
+    }
+
+    // The same trigger and the same rule name in two companies, both active. That is the
+    // per-company scoping visible in the seed.
+    [Fact]
+    public async Task the_seeded_rules_show_the_same_trigger_active_in_two_companies()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var rules = await db.LetterRules
+            .Where(rule => rule.Status == RuleStatus.Active)
+            .ToListAsync();
+
+        rules.Should().Contain(rule => rule.TriggerType == TriggerType.LicenceExpiring
+            && rule.ClientCompanyId == 1);
+        rules.Should().Contain(rule => rule.TriggerType == TriggerType.LicenceExpiring
+            && rule.ClientCompanyId == 2);
+    }
+
+    // A seeded rule points at a template of its own company.
+    [Fact]
+    public async Task a_seeded_rule_points_at_a_template_of_its_own_company()
+    {
+        var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+        var seeder = scope.ServiceProvider.GetRequiredService<Seeder>();
+
+        await seeder.SeedAsync();
+
+        var rules = await db.LetterRules.ToListAsync();
+        var templates = await db.LetterTemplates.ToDictionaryAsync(
+            template => template.Id,
+            template => template.ClientCompanyId);
+
+        foreach (var rule in rules)
+        {
+            templates[rule.LetterTemplateId].Should().Be(rule.ClientCompanyId);
+        }
     }
 }

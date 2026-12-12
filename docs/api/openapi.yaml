@@ -92,6 +92,161 @@ paths:
       responses:
         '200':
           description: OK
+  /api/v1/letter-rules:
+    post:
+      tags:
+        - Letter rules
+      summary: Create a letter rule as a draft. The rule cannot fire until it is activated.
+      operationId: CreateLetterRule
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterRuleRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterRuleResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    get:
+      tags:
+        - Letter rules
+      summary: The letter rules of the caller's own company.
+      operationId: ListLetterRules
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterRuleListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  '/api/v1/letter-rules/{ruleId}/activate':
+    post:
+      tags:
+        - Letter rules
+      summary: Activate a draft rule. The previous active rule for the same trigger is retired in the same operation.
+      operationId: ActivateLetterRule
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterRuleResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  '/api/v1/letter-rules/{ruleId}':
+    get:
+      tags:
+        - Letter rules
+      summary: One letter rule of the caller's own company.
+      operationId: GetLetterRule
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterRuleResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
   /api/v1/letter-templates:
     post:
       tags:
@@ -676,6 +831,95 @@ components:
         expiryDate:
           type: string
           format: date
+      additionalProperties: false
+    LetterRuleListResponse:
+      required:
+        - rules
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/LetterRuleResponse'
+          nullable: true
+      additionalProperties: false
+    LetterRuleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        triggerType:
+          type: string
+          nullable: true
+        thresholdDays:
+          type: integer
+          format: int32
+        severity:
+          type: string
+          nullable: true
+        coolDownDays:
+          type: integer
+          format: int32
+        condition: { }
+        templateId:
+          type: integer
+          format: int32
+      additionalProperties: false
+    LetterRuleResponse:
+      required:
+        - condition
+        - coolDownDays
+        - createdAtUtc
+        - id
+        - name
+        - severity
+        - status
+        - templateId
+        - templateName
+        - thresholdDays
+        - triggerType
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+          nullable: true
+        triggerType:
+          type: string
+          nullable: true
+        thresholdDays:
+          type: integer
+          format: int32
+        severity:
+          type: string
+          nullable: true
+        coolDownDays:
+          type: integer
+          format: int32
+        condition: { }
+        templateId:
+          type: integer
+          format: int32
+        templateName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        createdAtUtc:
+          type: string
+          format: date-time
+        activatedAtUtc:
+          type: string
+          format: date-time
+          nullable: true
+        retiredAtUtc:
+          type: string
+          format: date-time
+          nullable: true
       additionalProperties: false
     LetterTemplateListResponse:
       required:

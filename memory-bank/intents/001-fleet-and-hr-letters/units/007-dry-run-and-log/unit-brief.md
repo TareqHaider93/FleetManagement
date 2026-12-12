@@ -2,9 +2,9 @@
 unit: 007-dry-run-and-log
 intent: 001-fleet-and-hr-letters
 phase: inception
-status: ready
-created: 2026-12-11T00:00:00Z
-updated: 2026-12-11T00:00:00Z
+status: stories-defined
+created: '2026-12-11T00:00:00Z'
+updated: '2026-12-11T00:00:00Z'
 ---
 
 # Unit Brief: Dry Run and Letter Log

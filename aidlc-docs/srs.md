@@ -221,6 +221,48 @@ text in a language at all is a mistake rather than a draft, and is refused with 
 the field. A rule may only point at a template that renders in both languages — that rule is
 enforced where the rule is created.
 
+### 4.8 What the clash key of a rule is
+
+**Decision.** The clash key is `(client_company_id, trigger_type)`. The **threshold is not part
+of it.** At most one rule for a given company and trigger is active at any moment, enforced by a
+**filtered unique index** over the active rows:
+
+```sql
+UNIQUE (ClientCompanyId, TriggerType) WHERE Status = 'active'
+```
+
+Changing a threshold is therefore a **policy change**, not an addition: HR creates a draft and
+activates it, and the activation retires the previous active rule for that trigger in the same
+transaction, with a retirement date.
+
+**Reason.** The threshold, the severity and the cool-down tune *how* a warning is delivered; the
+trigger names *what* is being warned about. A company that held two active rules for one trigger
+would hold two policies for one thing, and a driver receiving both could not tell which one was
+the real one. It would also make the cool-down ambiguous — §4.3 keys "same letter" on the rule,
+so two active rules for one trigger would each consume their own cool-down and a driver could
+receive both. The guarantee would hold only by accident, because two rules would clash only if
+they also shared a threshold.
+
+Putting the threshold in the key was considered and rejected. `PROJECT.md` D2 carried
+`(client_company_id, trigger_type, threshold_days)` and has been corrected; the stories and the
+unit brief both state one active rule per company and trigger, and the brief leaves the key to
+be decided.
+
+**Why the database, not an application check.** An application check has a race window between
+the check and the write: two activation requests arriving at the same instant both read "no
+active rule for this trigger" and both activate. The index has no such window — the write is the
+test and the database decides. The loser is a `409`. This is the same mechanism, and the same
+detection seam, as the idempotency guarantee in §4.5.
+
+**Consequence.** The threshold becomes a **version** of the policy rather than a dimension of
+it, so the rule table is a history: "we warned at 60 days until the 3rd, at 30 days since". The
+evaluator reads exactly one rule per trigger per company, in one indexed query, and that
+unambiguity is what §4.3's cool-down depends on.
+
+**Consequence.** A company cannot run two warning cadences for one trigger at once. It must
+fold them into one rule and let the condition object carry the distinction. This is the price
+of the guarantee, and it is the right price: the alternative is two policies for one thing.
+
 ## 5. Module-wide rules that apply here
 
 | Rule | Value |

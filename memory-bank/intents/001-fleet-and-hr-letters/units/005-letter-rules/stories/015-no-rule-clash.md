@@ -2,11 +2,11 @@
 id: 015-no-rule-clash
 unit: 005-letter-rules
 intent: 001-fleet-and-hr-letters
-status: ready
+status: complete
 priority: must
-created: 2026-12-11T00:00:00Z
+created: '2026-12-11T00:00:00Z'
 assigned_bolt: 005-letter-rules
-implemented: false
+implemented: true
 ---
 
 # Story: 015-no-rule-clash

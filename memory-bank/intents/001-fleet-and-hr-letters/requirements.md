@@ -1,9 +1,9 @@
 ---
 intent: 001-fleet-and-hr-letters
 phase: inception
-status: draft
-created: 2026-12-11T00:00:00Z
-updated: 2026-12-11T00:00:00Z
+status: units-defined
+created: '2026-12-11T00:00:00Z'
+updated: '2026-12-11T00:00:00Z'
 ---
 
 # Requirements: Fleet and HR Letters
