@@ -31,9 +31,9 @@ and change them:
 cp .env.example .env
 ```
 
-Edit `.env` and set `MSSQL_SA_PASSWORD` to a strong password (upper case, lower case, digit and
-symbol, 8 characters or more). Also set `Jwt__Key` to a random key of at least 32 bytes. `.env` is
-gitignored and must never be committed.
+Edit `.env` and set `Fleet_Db_Container_Secret` to a strong password (upper case, lower case,
+digit and symbol, 8 characters or more). Also set `Jwt__Key` to a random key of at least 32 bytes.
+`.env` is gitignored and must never be committed.
 
 Build the images and start the stack:
 
@@ -42,9 +42,9 @@ make install
 make up
 ```
 
-The API listens on `http://localhost:8080`. Right now it serves one endpoint, `/health`, plus the
-Swagger UI — the domain endpoints arrive with the vertical slices, in the order set out in
-`PROJECT.md` §8.4 (V1 sign-in and tenant scoping first).
+The API listens on `http://localhost:8080`. It serves `/health`, the sign-in, company and user
+endpoints, the truck-document endpoints, and the Swagger UI. The remaining domain endpoints
+arrive with the vertical slices, in the order set out in `PROJECT.md` §8.4.
 
 To stop, use `make down` (keeps the database) or `make reset` (deletes it too).
 
@@ -57,16 +57,41 @@ With the stack running, Swagger is at `http://localhost:8080/swagger`.
 curl http://localhost:8080/health
 ```
 
-The API contract the vertical slices build towards, as recorded in `PROJECT.md` §7.4 and the SRS:
+Sign in with one of the seeded users. Every seeded user shares the development password, which
+is documented in `src/api/FleetManagement/Data/Seed/SeedData.cs`:
 
 ```bash
-# Sign in  (V1)
+# Sign in
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"userName":"acme.hr","password":"<the seeded dev password>"}'
 
-# Use the token  (V1)
+# Use the token
 curl http://localhost:8080/api/v1/users \
+  -H 'Authorization: Bearer eyJhbGciOi...'
+```
+
+The seeded users, one per role:
+
+| User name | Company | Role |
+|---|---|---|
+| `acme.admin` | Acme Logistics | Operations director |
+| `acme.manager` | Acme Logistics | Fleet manager |
+| `acme.hr` | Acme Logistics | HR officer |
+| `acme.driver1` | Acme Logistics | Driver (English) |
+| `acme.driver2` | Acme Logistics | Driver (Bangla) |
+| `blue.admin` | Blue Ocean Transport | Operations director |
+| `blue.driver1` | Blue Ocean Transport | Driver (English) |
+| `green.manager` | Green Valley Cargo | Fleet manager |
+| `green.driver1` | Green Valley Cargo | Driver (Bangla) |
+
+The seeded trucks cover the three cases that matter. Truck 1's documents are all valid; truck 2's
+licence expires today and is still valid for the whole of that day; truck 3's insurance expired
+yesterday; truck 4's insurance never expires; truck 5's licence and insurance both expired.
+
+```bash
+# A truck's documents, with their expiry status against the server's Dhaka date
+curl http://localhost:8080/api/v1/trucks/1/documents \
   -H 'Authorization: Bearer eyJhbGciOi...'
 ```
 

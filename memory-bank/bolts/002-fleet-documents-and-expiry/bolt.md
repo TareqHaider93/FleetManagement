@@ -3,15 +3,15 @@ id: 002-fleet-documents-and-expiry
 unit: 002-fleet-documents-and-expiry
 intent: 001-fleet-and-hr-letters
 type: ddd-construction-bolt
-status: in-progress
+status: complete
 stories:
   - 004-record-documents
   - 005-expiry-dhaka-time
   - 006-expired-blocks
-created: 2026-12-11T00:00:00Z
-started: 2026-12-13T00:00:00Z
-completed: null
-current_stage: design
+created: '2026-12-11T00:00:00Z'
+started: '2026-12-13T00:00:00Z'
+completed: '2026-12-12T18:48:32Z'
+current_stage: null
 stages_completed:
   - model
 requires_bolts:

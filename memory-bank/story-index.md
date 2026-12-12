@@ -1,6 +1,6 @@
 ---
 created: 2026-12-11T00:00:00Z
-updated: 2026-12-11T00:00:00Z
+updated: 2026-12-13T00:00:00Z
 ---
 
 # Story Index
@@ -20,33 +20,37 @@ its `aidlc-docs/stories/` counterpart.
 
 ## The stories
 
-| # | Story | Epic | Slice | Requirements | Criteria | BMAD story file |
-|---|---|---|---|---|---|---|
-| 001 | Sign in with a password and receive a token | E1 | V1 | R3, R7 | 5 | `aidlc-docs/stories/001-sign-in.md` |
-| 002 | Records are scoped to the caller's company and, for a driver, to themselves | E1 | V1 | R3 | 3 | `aidlc-docs/stories/002-scoped-records.md` |
-| 003 | Another company's record answers 404 | E1 | V1 | R3 | 2 | `aidlc-docs/stories/003-cross-tenant-404.md` |
-| 004 | Record a truck's licence, registration and insurance | E2 | V2 | R1 | 4 | `aidlc-docs/stories/004-record-documents.md` |
-| 005 | Expiry status is computed in Dhaka time | E2 | V2 | R1 | 4 | `aidlc-docs/stories/005-expiry-dhaka-time.md` |
-| 006 | An expired document blocks assignment and names the document | E2, E3 | V2, V3 | R1 | 4 | `aidlc-docs/stories/006-expired-blocks.md` |
-| 007 | Assign a truck and a driver to a trip | E3 | V3 | R1, R2 | 3 | `aidlc-docs/stories/007-assign-trip.md` |
-| 008 | A retried trip creation returns the original trip | E3 | V3 | R2 | 3 | `aidlc-docs/stories/008-idempotent-trip.md` |
-| 009 | Start a trip through the versioned mobile API | E3 | V3 | R1, R2 | 4 | `aidlc-docs/stories/009-start-trip-mobile.md` |
-| 010 | Create and edit a template as plain text | E4 | V4 | R6, R8 | 3 | `aidlc-docs/stories/010-templates.md` |
-| 011 | A template renders in the driver's language | E4 | V4 | R8 | 4 | `aidlc-docs/stories/011-render-bilingual.md` |
-| 012 | Template text is never executed | E4 | V4 | R6 | 2 | `aidlc-docs/stories/012-templates-never-execute.md` |
-| 013 | Create a rule as data and validate it | E5 | V5 | R4 | 4 | `aidlc-docs/stories/013-create-rule.md` |
-| 014 | Activate a rule and retire the previous one atomically | E5 | V5 | R4 | 4 | `aidlc-docs/stories/014-activate-rule.md` |
-| 015 | Two rules for one trigger cannot both be active | E5 | V5 | R4 | 2 | `aidlc-docs/stories/015-no-rule-clash.md` |
-| 016 | A rule sends a letter in the driver's language | E6 | V6 | R4 | 3 | `aidlc-docs/stories/016-send-letter.md` |
-| 017 | A second send inside the cool-down is suppressed | E6 | V6 | R4 | 5 | `aidlc-docs/stories/017-cool-down-suppression.md` |
-| 018 | A failed send is retried and does not consume the cool-down | E6 | V6 | R4 | 3 | `aidlc-docs/stories/018-retry-failed-send.md` |
-| 019 | Dry run renders letters and sends nothing | E7 | V7 | R5 | 3 | `aidlc-docs/stories/019-dry-run.md` |
-| 020 | List sent letters and suppressions | E7 | V7 | R5 | 3 | `aidlc-docs/stories/020-letter-log.md` |
-| 021 | Lists are paged, sortable and filterable | E8 | V8 | R7 | 3 | `aidlc-docs/stories/021-paged-lists.md` |
-| 022 | Errors are typed and name the bad fields | E8 | V8 | R7 | 6 | `aidlc-docs/stories/022-error-contract.md` |
-| 023 | The OpenAPI document matches the code | E8 | V8 | R7 | 3 | `aidlc-docs/stories/023-openapi-current.md` |
+| # | Story | Epic | Slice | Requirements | Criteria | Status | BMAD story file |
+|---|---|---|---|---|---|---|---|
+| 001 | Sign in with a password and receive a token | E1 | V1 | R3, R7 | 5 | complete | `aidlc-docs/stories/001-sign-in.md` |
+| 002 | Records are scoped to the caller's company and, for a driver, to themselves | E1 | V1 | R3 | 3 | complete | `aidlc-docs/stories/002-scoped-records.md` |
+| 003 | Another company's record answers 404 | E1 | V1 | R3 | 2 | complete | `aidlc-docs/stories/003-cross-tenant-404.md` |
+| 004 | Record a truck's licence, registration and insurance | E2 | V2 | R1 | 4 | complete | `aidlc-docs/stories/004-record-documents.md` |
+| 005 | Expiry status is computed in Dhaka time | E2 | V2 | R1 | 4 | complete | `aidlc-docs/stories/005-expiry-dhaka-time.md` |
+| 006 | An expired document blocks assignment and names the document | E2, E3 | V2, V3 | R1 | 4 | complete | `aidlc-docs/stories/006-expired-blocks.md` |
+| 007 | Assign a truck and a driver to a trip | E3 | V3 | R1, R2 | 3 | planned | `aidlc-docs/stories/007-assign-trip.md` |
+| 008 | A retried trip creation returns the original trip | E3 | V3 | R2 | 3 | planned | `aidlc-docs/stories/008-idempotent-trip.md` |
+| 009 | Start a trip through the versioned mobile API | E3 | V3 | R1, R2 | 4 | planned | `aidlc-docs/stories/009-start-trip-mobile.md` |
+| 010 | Create and edit a template as plain text | E4 | V4 | R6, R8 | 3 | planned | `aidlc-docs/stories/010-templates.md` |
+| 011 | A template renders in the driver's language | E4 | V4 | R8 | 4 | planned | `aidlc-docs/stories/011-render-bilingual.md` |
+| 012 | Template text is never executed | E4 | V4 | R6 | 2 | planned | `aidlc-docs/stories/012-templates-never-execute.md` |
+| 013 | Create a rule as data and validate it | E5 | V5 | R4 | 4 | planned | `aidlc-docs/stories/013-create-rule.md` |
+| 014 | Activate a rule and retire the previous one atomically | E5 | V5 | R4 | 4 | planned | `aidlc-docs/stories/014-activate-rule.md` |
+| 015 | Two rules for one trigger cannot both be active | E5 | V5 | R4 | 2 | planned | `aidlc-docs/stories/015-no-rule-clash.md` |
+| 016 | A rule sends a letter in the driver's language | E6 | V6 | R4 | 3 | planned | `aidlc-docs/stories/016-send-letter.md` |
+| 017 | A second send inside the cool-down is suppressed | E6 | V6 | R4 | 5 | planned | `aidlc-docs/stories/017-cool-down-suppression.md` |
+| 018 | A failed send is retried and does not consume the cool-down | E6 | V6 | R4 | 3 | planned | `aidlc-docs/stories/018-retry-failed-send.md` |
+| 019 | Dry run renders letters and sends nothing | E7 | V7 | R5 | 3 | planned | `aidlc-docs/stories/019-dry-run.md` |
+| 020 | List sent letters and suppressions | E7 | V7 | R5 | 3 | planned | `aidlc-docs/stories/020-letter-log.md` |
+| 021 | Lists are paged, sortable and filterable | E8 | V8 | R7 | 3 | planned | `aidlc-docs/stories/021-paged-lists.md` |
+| 022 | Errors are typed and name the bad fields | E8 | V8 | R7 | 6 | planned | `aidlc-docs/stories/022-error-contract.md` |
+| 023 | The OpenAPI document matches the code | E8 | V8 | R7 | 3 | planned | `aidlc-docs/stories/023-openapi-current.md` |
 
-80 acceptance criteria across the 23 stories.
+80 acceptance criteria across the 23 stories. 6 stories complete, 17 planned.
+
+The status is the memory-bank story's own, set by the framework's `bolt-complete.cjs` when the
+bolt that carries the story lands. The BMAD story files stay the requirements source and carry
+no status — the criteria they hold are the criteria the suite is written against.
 
 ---
 
