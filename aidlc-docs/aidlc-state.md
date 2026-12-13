@@ -83,10 +83,9 @@ that depends on it is written.
 ## Next
 
 1. **Confirm the inception** — the human review gate on
-   `memory-bank/intents/001-fleet-and-hr-letters/inception-log.md`.
-2. **Push the repository** — `TareqHaider93/FleetManagement` is recorded in `SUBMISSION.md`
-   but does not exist yet, so the "repo is public" checkbox is unticked.
-3. Each bolt updates this file as it lands.
+   `memory-bank/intents/001-fleet-and-hr-letters/inception-log.md`. This is the only item left,
+   and it is the learner's to do, not the agent's.
+2. Each bolt updates this file as it lands.
 
 **The end-to-end verification is done.** `docker compose down -v` then `docker compose up` on an
 empty volume, with no `.env` present: the seven migrations apply, the seed lands every table,
@@ -96,3 +95,7 @@ retried trip creation replays as a 200, and a dry run renders the real Bangla le
 nothing. `docker compose run --rm test` is green in the container. Two defects came out of that
 run and are fixed — the seed's identity insert, and the container's stale images and missing
 OpenAPI document.
+
+**The repository is public and pushed.** `TareqHaider93/FleetManagement` is public and `main` is
+pushed, so the "repo is public" box in `SUBMISSION.md` is ticked. The submission checklist is
+complete.

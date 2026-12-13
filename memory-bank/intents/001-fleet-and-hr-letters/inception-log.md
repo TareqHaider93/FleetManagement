@@ -86,9 +86,8 @@ Nothing here contradicts them; where this file is terser, `aidlc-docs/` has the 
 ## Next Steps
 
 1. Await human review of the inception (the last unchecked item in the checklist above)
-2. Begin Construction Phase
-3. Start with Unit: 001-access-and-tenancy
-4. Execute: `/specsmd-construction-agent --unit="001-access-and-tenancy"`
+2. Construction is complete — all eight bolts are built, tested and closed. The build log for
+   each is in `memory-bank/bolts/`, and the state file carries the current position.
 
 ## Dependencies
 
