@@ -23,4 +23,7 @@ skills-lock.json
 **/*.user
 graphify-out/
 docs/
+# ...except the committed OpenAPI document. The drift test in the test image compares it
+# against the document the running application generates, so it has to be in the image.
+!docs/api/openapi.yaml
 coverage/

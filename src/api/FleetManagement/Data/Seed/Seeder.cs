@@ -62,7 +62,10 @@ public sealed class Seeder(
             logger.LogInformation("Seeded client company {Name}", company.Name);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.ClientCompanies,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 
     private async Task SeedRolesAsync(CancellationToken cancellationToken)
@@ -145,7 +148,10 @@ public sealed class Seeder(
             logger.LogInformation("Seeded truck {TruckId}", seed.Id);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.Trucks,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 
     /// <summary>
@@ -203,6 +209,8 @@ public sealed class Seeder(
                 seed.TruckId);
         }
 
+        // The seed fixes no identifier for a document — it is identified by its truck and its
+        // type — so the identifier is left to the database and no identity switch is needed.
         await db.SaveChangesAsync(cancellationToken);
     }
 
@@ -239,7 +247,10 @@ public sealed class Seeder(
             logger.LogInformation("Seeded driver {DriverId}", seed.Id);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.Drivers,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 
     /// <summary>
@@ -324,7 +335,10 @@ public sealed class Seeder(
             logger.LogInformation("Seeded trip {TripId}", seed.Id);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.Trips,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 
     /// <summary>
@@ -360,7 +374,10 @@ public sealed class Seeder(
             logger.LogInformation("Seeded letter template {TemplateId}", seed.Id);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.LetterTemplates,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 
     /// <summary>
@@ -413,7 +430,10 @@ public sealed class Seeder(
                 seed.TriggerType);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.LetterRules,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 
     /// <summary>
@@ -462,7 +482,10 @@ public sealed class Seeder(
                 seed.Status);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.Letters,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 
     /// <summary>
@@ -503,6 +526,8 @@ public sealed class Seeder(
                 seed.Outcome);
         }
 
+        // The seed fixes no identifier for an attempt — it is identified by its letter and its
+        // attempt number — so the identifier is left to the database.
         await db.SaveChangesAsync(cancellationToken);
     }
 
@@ -552,7 +577,10 @@ public sealed class Seeder(
                 seed.RuleId);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await IdentityInsert.WithIdentityInsertAsync(
+            db,
+            SeededTable.RuleRuns,
+            () => db.SaveChangesAsync(cancellationToken));
     }
 }
 

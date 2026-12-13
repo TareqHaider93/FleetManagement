@@ -25,6 +25,10 @@ RUN dotnet restore FleetManagement.slnx
 
 COPY src/ src/
 COPY coverlet.runsettings coverlet.runsettings
+# The committed OpenAPI document. The drift test compares it against the document the running
+# application generates, so the file has to be in the image — without it the test cannot tell
+# whether the two have drifted apart.
+COPY docs/api/openapi.yaml docs/api/openapi.yaml
 # The default runs the whole suite and writes a coverage report. The report
 # directory is relative on purpose: an absolute path is rewritten by Git Bash on
 # Windows before it ever reaches the container. The runsettings excludes the
