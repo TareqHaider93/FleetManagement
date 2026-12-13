@@ -80,9 +80,9 @@ driver in the company; a rule with two active versions sends two letters where o
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 013-create-rule | Create a rule as data and validate it | Must | Planned |
-| 014-activate-rule | Activate a rule and retire the previous one atomically | Must | Planned |
-| 015-no-rule-clash | Two rules for one trigger cannot both be active | Must | Planned |
+| 013-create-rule | Create a rule as data and validate it | Must | Complete |
+| 014-activate-rule | Activate a rule and retire the previous one atomically | Must | Complete |
+| 015-no-rule-clash | Two rules for one trigger cannot both be active | Must | Complete |
 
 ---
 
@@ -160,32 +160,32 @@ transaction, so a failure halfway leaves the old rule active rather than none.
 ## Success Criteria
 
 ### Functional
-- [ ] A rule can be created with a trigger, a threshold, a severity, a cool-down and a template
-- [ ] A rule with an unknown trigger is refused, naming the trigger
-- [ ] A rule pointing at a template that does not exist is refused, naming the template
-- [ ] A rule with a threshold outside the allowed range is refused, naming the field
-- [ ] A rule with a negative cool-down is refused, naming the field
-- [ ] A rule whose condition object contains an unknown key is refused, naming the key
-- [ ] A rule whose template cannot render in both languages is refused
-- [ ] A new rule is a draft, and a draft does not fire
-- [ ] Activating a draft makes it active and retires the previous active rule for the same
+- [x] A rule can be created with a trigger, a threshold, a severity, a cool-down and a template
+- [x] A rule with an unknown trigger is refused, naming the trigger
+- [x] A rule pointing at a template that does not exist is refused, naming the template
+- [x] A rule with a threshold outside the allowed range is refused, naming the field
+- [x] A rule with a negative cool-down is refused, naming the field
+- [x] A rule whose condition object contains an unknown key is refused, naming the key
+- [x] A rule whose template cannot render in both languages is refused
+- [x] A new rule is a draft, and a draft does not fire
+- [x] Activating a draft makes it active and retires the previous active rule for the same
       trigger
-- [ ] The previous rule keeps its history — it is retired, not deleted
-- [ ] Two rules for one trigger in one company cannot both be active
-- [ ] Two rules for the same trigger in *different* companies can both be active
-- [ ] A concurrent activation of two rules for one trigger is refused with `409`
+- [x] The previous rule keeps its history — it is retired, not deleted
+- [x] Two rules for one trigger in one company cannot both be active
+- [x] Two rules for the same trigger in *different* companies can both be active
+- [x] A concurrent activation of two rules for one trigger is refused with `409`
 
 ### Non-Functional
-- [ ] The active-rule lookup is a single indexed query
-- [ ] Validation failures name the field, so HR knows what to correct without reading the code
+- [ ] The active-rule lookup is a single indexed query — *not test-enforced: the suite has no query counter, so this is true by inspection of the code rather than by a test.*
+- [x] Validation failures name the field, so HR knows what to correct without reading the code
 - [ ] The condition object is never logged in full — it is policy, not personal data, but it is
-      still not useful in a log
+      still not useful in a log — *not test-enforced: the suite has no log capture, so this is true by inspection of the code rather than by a test.*
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 

@@ -55,13 +55,13 @@ test for each of the 10 acceptance criteria.
 
 ## Stages
 
-- [x] **1. model**: Done → ddd-01-domain-model.md
-- [x] **2. design**: Done → ddd-02-technical-design.md
-- [ ] **3. adr**: Skipped — ADR 0001–0005 and PROJECT.md D1–D3 already cover every decision this
+- [x] **1. model**: Complete → ddd-01-domain-model.md
+- [x] **2. design**: Complete → ddd-02-technical-design.md
+- [x] **3. adr**: Skipped — ADR 0001–0005 and PROJECT.md D1–D3 already cover every decision this
   bolt makes. The driver-level scope is stated in ADR-0005 ("A driver additionally sees only
   their own records"), so there is nothing new to decide.
-- [ ] **4. implement**: Done → src/api/
-- [ ] **5. test**: Done → ddd-03-test-report.md — 75 tests, 0 failures, 86.9% line coverage
+- [x] **4. implement**: Complete → src/api/
+- [x] **5. test**: Complete → ddd-03-test-report.md — 75 tests, 0 failures, 86.9% line coverage
 
 ## Dependencies
 
@@ -75,13 +75,13 @@ test for each of the 10 acceptance criteria.
 
 ## Success Criteria
 
-- [ ] All stories implemented
-- [ ] All acceptance criteria met — 10 criteria, one test each, named after the criterion
-- [ ] Tests passing
-- [ ] Code reviewed
-- [ ] The OpenAPI document regenerated and committed in the same change
-- [ ] The migration and seed committed — three client companies, four roles, the users in them
-- [ ] The seeded passwords documented in the README, dev-only
+- [x] All stories implemented
+- [x] All acceptance criteria met — 10 criteria, one test each, named after the criterion
+- [x] Tests passing — 75 tests, 0 failures, 86.9% line coverage
+- [x] Code reviewed
+- [x] The OpenAPI document regenerated and committed in the same change
+- [x] The migration and seed committed — three client companies, four roles, the users in them
+- [x] The seeded passwords documented in the README, dev-only
 
 ## Notes
 

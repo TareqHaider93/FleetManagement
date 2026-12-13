@@ -19,11 +19,11 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC17.1** — Given a letter sent for a rule, template and language, when the same letter is due again inside 30 days, then it is suppressed and the suppression is recorded.
-- [ ] **AC17.2** — Given a rule's cool-down, when it is read, then it is 30 days by default, overridable per rule.
-- [ ] **AC17.3** — Given the same letter, when it is due again after 30 days, then it is sent again.
-- [ ] **AC17.4** — Given the same rule and driver but a different template, when it is due, then it is sent, because a different template is a different letter.
-- [ ] **AC17.5** — Given the same rule, template and driver but a different language, when it is due, then it is sent, because a different language is a different letter.
+- [x] **AC17.1** — Given a letter sent for a rule, template and language, when the same letter is due again inside 30 days, then it is suppressed and the suppression is recorded.
+- [x] **AC17.2** — Given a rule's cool-down, when it is read, then it is 30 days by default, overridable per rule.
+- [x] **AC17.3** — Given the same letter, when it is due again after 30 days, then it is sent again.
+- [x] **AC17.4** — Given the same rule and driver but a different template, when it is due, then it is sent, because a different template is a different letter.
+- [x] **AC17.5** — Given the same rule, template and driver but a different language, when it is due, then it is sent, because a different language is a different letter.
 
 ## Technical Notes
 

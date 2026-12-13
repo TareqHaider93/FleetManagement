@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC8.1** — Given a trip created with an idempotency key, when the same key is sent again, then the original trip is returned, not a second one.
-- [ ] **AC8.2** — Given two requests carrying the same idempotency key, when they race, then exactly one trip exists, enforced by the database.
-- [ ] **AC8.3** — Given a request with no idempotency key, when it creates a trip, then the request is rejected with 422 and names the missing header.
+- [x] **AC8.1** — Given a trip created with an idempotency key, when the same key is sent again, then the original trip is returned, not a second one.
+- [x] **AC8.2** — Given two requests carrying the same idempotency key, when they race, then exactly one trip exists, enforced by the database.
+- [x] **AC8.3** — Given a request with no idempotency key, when it creates a trip, then the request is rejected with 422 and names the missing header.
 
 ## Technical Notes
 

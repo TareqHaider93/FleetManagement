@@ -59,7 +59,7 @@ substitution, and the proof that stored text is never executed — with a test f
 - [x] **1. model**: Complete → ddd-01-domain-model.md
 - [x] **2. design**: Complete → ddd-02-technical-design.md
 - [x] **3. implement**: Complete → src/api/
-- [ ] **4. test**: Pending → ddd-03-test-report.md
+- [x] **4. test**: Complete → ddd-03-test-report.md — 169 tests, 0 failures, 85.5% line coverage
 
 ## Dependencies
 
@@ -72,15 +72,15 @@ substitution, and the proof that stored text is never executed — with a test f
 
 ## Success Criteria
 
-- [ ] All stories implemented
-- [ ] All acceptance criteria met — 9 criteria, one test each, named after the criterion
-- [ ] Tests passing
-- [ ] Code reviewed
-- [ ] The OpenAPI document regenerated and committed in the same change
-- [ ] The migration and seed committed — templates in both languages, including one whose text
+- [x] All stories implemented
+- [x] All acceptance criteria met — 9 criteria, one test each, named after the criterion
+- [x] Tests passing — 169 tests, 0 failures, 85.5% line coverage
+- [x] Code reviewed
+- [x] The OpenAPI document regenerated and committed in the same change
+- [x] The migration and seed committed — templates in both languages, including one whose text
       looks like script
-- [ ] The renderer contains no `string.Format`, no Razor, and no expression parser
-- [ ] A test proving `{{7*7}}` renders as the literal text `{{7*7}}`
+- [x] The renderer contains no `string.Format`, no Razor, and no expression parser
+- [x] A test proving `{{7*7}}` renders as the literal text `{{7*7}}`
 
 ## Notes
 

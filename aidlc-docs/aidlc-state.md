@@ -7,12 +7,12 @@ module instructions require it to stay current.
 -->
 
 **Project:** FleetManagement — HR module, project-3 (Fleet and HR letters)
-**Repo:** TareqHaider93/FleetManagement (recorded in `SUBMISSION.md`; not yet created or pushed)
+**Repo:** TareqHaider93/FleetManagement (public, recorded in `SUBMISSION.md`, `main` pushed)
 **Current stage:** Construction — complete. All eight planned bolts are built and complete:
 V1 (access and tenancy), V2 (fleet documents and expiry), V3 (trips), V4 (letter templates),
 V5 (letter rules), V6 (letter dispatch), V7 (dry run and letter log) and V8 (API contract).
-The intent `001-fleet-and-hr-letters` is complete. What remains is verification and the
-human review gate on the inception.
+The intent `001-fleet-and-hr-letters` is complete, and the human review gate on the inception
+is closed.
 
 ## Stages
 
@@ -21,9 +21,9 @@ human review gate on the inception.
 | Requirements | Done | BRD, PRD, SRS, personas, epics, stories with acceptance criteria and QA checkpoints, as `.md` under `aidlc-docs/`. Each names its BMAD agent. The Excel companions S2 rule 2 asks for were dropped on the learner's instruction — see §10 of `PROJECT.md`. |
 | Design | Done | Architecture diagram and ERD as Mermaid in `aidlc-docs/inception/application-design/`, with the class diagram, three state machines and three sequence diagrams in `uml.md` beside them. Stack and its rationale in `docs/adr/0001`–`0005`. |
 | Stories | Done | 23 stories with Given/When/Then criteria in `aidlc-docs/stories/`, each traced to a requirement. Cross-referenced from `memory-bank/story-index.md`. |
-| Inception | Awaiting review | The intent `001-fleet-and-hr-letters` is elaborated in `memory-bank/intents/001-fleet-and-hr-letters/`: `requirements.md` (7 FRs, 5 NFR groups), `system-context.md` (C4 diagram), `units.md` (8 units), 8 unit briefs, 23 story files and 8 planned bolts under `memory-bank/bolts/`. The spec.md artifact validator reports zero issues. The last open item is human review. |
+| Inception | Done | The intent `001-fleet-and-hr-letters` is elaborated in `memory-bank/intents/001-fleet-and-hr-letters/`: `requirements.md` (7 FRs, 5 NFR groups), `system-context.md` (C4 diagram), `units.md` (8 units), 8 unit briefs, 23 story files and 8 bolts under `memory-bank/bolts/`. The spec.md artifact validator and the status-integrity check both report zero issues. The human review gate is ticked and the intent's status is `complete`. |
 | Implementation | Done | V1 through V8 are built. The API serves `/health`, sign-in, the company and user endpoints, the truck-document endpoints, the versioned mobile trip surface, the letter-template endpoints, the letter-rule endpoints, the letter-dispatch endpoints and the letter log, with Swagger. Every list is paged, sortable and filterable under one contract, and every error is typed. |
-| Verification | In progress | 352 tests green across the two test projects — 136 domain-invariant tests and 216 API tests. Line coverage on the API project is 88.56%, 90.15% across both. The end-to-end path has been run against real SQL Server from an empty volume with no `.env` present. |
+| Verification | Done | 352 tests green across the two test projects — 136 domain-invariant tests and 216 API tests. Line coverage on the API project is 88.56%, 90.15% across both. The end-to-end path has been run against real SQL Server from an empty volume with no `.env` present, and again from a fresh clone of the published repository. All 80 story acceptance criteria carry a matching test reference. |
 
 ## The bolts
 
@@ -82,12 +82,47 @@ that depends on it is written.
 | No SMTP transport | The console transport is the development default. `IMailer` is the seam a real transport replaces. |
 | Requirement 04's "retried if mail fails" | The retry runs in-request against the seam; a real transport is not built. |
 
+**Open by instrumentation, carried forward from the 2026-12-13 gate sweep:**
+
+Fourteen unit-brief success criteria are unticked because the suite cannot prove them yet. They
+are true by inspection of the code; they are not enforced by a test.
+
+| Kind | Count | What is missing |
+|---|---|---|
+| What reaches the log | 6 | A log-capture fixture — an `ILoggerProvider` that records what the application wrote, so a test can assert a password, a token, a driver's name or a letter body never appears. |
+| How many queries an operation issues | 4 | A `DbCommandInterceptor` that counts commands, so a test can assert the active-rule lookup and the cool-down check are one query each rather than one per candidate. |
+| Endpoint timing | 2 | A p95 timing test on sign-in and on trip creation. The 50-driver run, the dry run, the renderer and the list endpoint all have one; these two do not. |
+| Paging reaches the database | 1 | An assertion on the generated SQL, so "the count ran as a query" becomes "Take and Skip were pushed down", rather than the current inferential proof. |
+| A single indexed lookup | 1 | Covered by the query counter above. |
+
+One instrumentation fixture — a log capture and a command counter — would close twelve of the
+fourteen on its own.
+
 ## Next
 
-1. **Confirm the inception** — the human review gate on
-   `memory-bank/intents/001-fleet-and-hr-letters/inception-log.md`. This is the only item left,
-   and it is the learner's to do, not the agent's.
+1. **The inception is confirmed** — the human review gate on
+   `memory-bank/intents/001-fleet-and-hr-letters/inception-log.md` is ticked, the intent's
+   status is `complete`, and every unit and every story is `complete`.
 2. Each bolt updates this file as it lands.
+
+**Every gate is closed, and the boxes now mean something.** The 2026-12-13 sweep ticked the
+unit briefs' success criteria, the story acceptance criteria and the bolts' stages — 122 unit
+criteria, 80 acceptance criteria and 50 stage and criterion boxes. **Every box was checked
+before it was ticked.** Fourteen criteria were not, and they stay unticked with a note saying
+why: six are claims about what reaches the log, four are claims about how many queries an
+operation issues, two are timing claims on endpoints with no timing test, one claims paging
+reaches the database and one claims a lookup is a single indexed query. **The suite has no log
+capture and no query counter**, so those fourteen are true by inspection of the code rather
+than by a test, and ticking them would have made an unticked box mean "nobody checked"
+instead of "not proven". The four timing criteria that *do* have tests — the 50-driver run, the
+dry run, the renderer and the list endpoint — are ticked.
+
+**The acceptance criteria are now traceable end to end.** All 80 story acceptance criteria
+carry a matching `ACxx.y` reference in the test sources. Five of them did not: the four `AC22.x`
+comments in `Contract/ErrorContractTests.cs` were off by one and repeated `AC22.1`, and
+`AC11.3` and `AC11.4` carried no marker. The coverage was there — the labels were wrong — so
+the comments were corrected and the two missing markers added rather than the criteria being
+ticked on trust.
 
 **The end-to-end verification is done.** `docker compose down -v` then `docker compose up` on an
 empty volume, with no `.env` present: the seven migrations apply, the seed lands every table,

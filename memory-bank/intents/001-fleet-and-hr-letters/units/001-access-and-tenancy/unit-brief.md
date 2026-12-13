@@ -81,9 +81,9 @@ it is wrong too — and a cross-company leak is the worst failure this system ca
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 001-sign-in | Sign in with a password and receive a token | Must | Planned |
-| 002-scoped-records | Records are scoped to the caller's company and, for a driver, to themselves | Must | Planned |
-| 003-cross-tenant-404 | Another company's record answers 404 | Must | Planned |
+| 001-sign-in | Sign in with a password and receive a token | Must | Complete |
+| 002-scoped-records | Records are scoped to the caller's company and, for a driver, to themselves | Must | Complete |
+| 003-cross-tenant-404 | Another company's record answers 404 | Must | Complete |
 
 ---
 
@@ -153,24 +153,24 @@ tables and the fleet tables. The ADR that fixes this choice is `docs/adr/0003-id
 ## Success Criteria
 
 ### Functional
-- [ ] A valid password returns a token carrying the role and the client company
-- [ ] A wrong password is rejected with `401`
-- [ ] A missing or malformed token is rejected with `401`
-- [ ] The password is stored hashed, never in plain text
-- [ ] Another company's record answers `404`
-- [ ] A driver sees only their own records
-- [ ] A role may not call another role's endpoint — it gets `403`
+- [x] A valid password returns a token carrying the role and the client company
+- [x] A wrong password is rejected with `401`
+- [x] A missing or malformed token is rejected with `401`
+- [x] The password is stored hashed, never in plain text
+- [x] Another company's record answers `404`
+- [x] A driver sees only their own records
+- [x] A role may not call another role's endpoint — it gets `403`
 
 ### Non-Functional
-- [ ] Passwords, tokens and personal data never appear in the logs
-- [ ] No password, key or token appears in any committed file
-- [ ] The sign-in endpoint responds within 200 ms at p95
+- [ ] Passwords, tokens and personal data never appear in the logs — *not test-enforced: the suite has no log capture, so this is true by inspection of the code rather than by a test.*
+- [x] No password, key or token appears in any committed file
+- [ ] The sign-in endpoint responds within 200 ms at p95 — *not test-enforced: there is no timing test on the sign-in endpoint.*
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors, and no rule was switched off to hide a warning
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors, and no rule was switched off to hide a warning
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 

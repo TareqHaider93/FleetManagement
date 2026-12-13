@@ -19,10 +19,10 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC6.1** — Given a truck with an expired licence, when I try to assign it to a trip, then the assignment is refused and the response names the expired licence.
-- [ ] **AC6.2** — Given a truck with expired insurance, when I try to start its trip, then the start is refused and the response names the expired insurance.
-- [ ] **AC6.3** — Given a truck whose documents are all valid, when I assign it and start its trip, then both are allowed.
-- [ ] **AC6.4** — Given an assignment refused for an expired document, when the response is returned, then the status is 409 and the body names each expired document.
+- [x] **AC6.1** — Given a truck with an expired licence, when I try to assign it to a trip, then the assignment is refused and the response names the expired licence.
+- [x] **AC6.2** — Given a truck with expired insurance, when I try to start its trip, then the start is refused and the response names the expired insurance.
+- [x] **AC6.3** — Given a truck whose documents are all valid, when I assign it and start its trip, then both are allowed.
+- [x] **AC6.4** — Given an assignment refused for an expired document, when the response is returned, then the status is 409 and the body names each expired document.
 
 ## Technical Notes
 

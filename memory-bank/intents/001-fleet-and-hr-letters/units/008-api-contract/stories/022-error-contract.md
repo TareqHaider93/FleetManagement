@@ -19,12 +19,12 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC22.1** — Given a request with a missing required field, when it is rejected, then the response is 422 and names the field.
-- [ ] **AC22.2** — Given a request with an invalid value, when it is rejected, then the response is 422 and names the field.
-- [ ] **AC22.3** — Given a request for a record that does not exist, when it is rejected, then the response is 404.
-- [ ] **AC22.4** — Given a write that conflicts with the current state, when it is rejected, then the response is 409.
-- [ ] **AC22.5** — Given any endpoint that fails, when it returns an error, then the response carries no stack trace and no internal detail.
-- [ ] **AC22.6** — Given a timestamp, when it is returned, then it is shown in Dhaka time.
+- [x] **AC22.1** — Given a request with a missing required field, when it is rejected, then the response is 422 and names the field.
+- [x] **AC22.2** — Given a request with an invalid value, when it is rejected, then the response is 422 and names the field.
+- [x] **AC22.3** — Given a request for a record that does not exist, when it is rejected, then the response is 404.
+- [x] **AC22.4** — Given a write that conflicts with the current state, when it is rejected, then the response is 409.
+- [x] **AC22.5** — Given any endpoint that fails, when it returns an error, then the response carries no stack trace and no internal detail.
+- [x] **AC22.6** — Given a timestamp, when it is returned, then it is shown in Dhaka time.
 
 ## Technical Notes
 

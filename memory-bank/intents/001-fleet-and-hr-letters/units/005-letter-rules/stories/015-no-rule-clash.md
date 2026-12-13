@@ -19,8 +19,8 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC15.1** — Given two rules for one company and one trigger, when both are activated, then the second activation is refused, leaving one active rule.
-- [ ] **AC15.2** — Given the same trigger in two different client companies, when both are activated, then both are active, because the rule is scoped per company.
+- [x] **AC15.1** — Given two rules for one company and one trigger, when both are activated, then the second activation is refused, leaving one active rule.
+- [x] **AC15.2** — Given the same trigger in two different client companies, when both are activated, then both are active, because the rule is scoped per company.
 
 ## Technical Notes
 

@@ -19,10 +19,10 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC11.1** — Given a template with English and Bangla text, when a letter is rendered for an English-speaking driver, then the English text is used.
-- [ ] **AC11.2** — Given the same template, when a letter is rendered for a Bangla-speaking driver, then the Bangla text is used.
-- [ ] **AC11.3** — Given a template that has only one language, when it is saved against a rule, then the rule is rejected, because a rule must be able to render in both languages.
-- [ ] **AC11.4** — Given a rendered letter, when it is printed or sent, then the text is correct in that language, with no leftover placeholder.
+- [x] **AC11.1** — Given a template with English and Bangla text, when a letter is rendered for an English-speaking driver, then the English text is used.
+- [x] **AC11.2** — Given the same template, when a letter is rendered for a Bangla-speaking driver, then the Bangla text is used.
+- [x] **AC11.3** — Given a template that has only one language, when it is saved against a rule, then the rule is rejected, because a rule must be able to render in both languages.
+- [x] **AC11.4** — Given a rendered letter, when it is printed or sent, then the text is correct in that language, with no leftover placeholder.
 
 ## Technical Notes
 

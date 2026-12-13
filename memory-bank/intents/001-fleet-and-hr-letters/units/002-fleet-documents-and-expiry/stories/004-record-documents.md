@@ -19,10 +19,10 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC4.1** — Given a truck, when I record a licence with an expiry date, then the licence is stored against the truck and its expiry date is kept as a civil date.
-- [ ] **AC4.2** — Given a truck, when I record a registration and an insurance, then both are stored against the same truck.
-- [ ] **AC4.3** — Given a truck, when I record a document with no expiry date, then the document is stored as non-expiring, not as expired.
-- [ ] **AC4.4** — Given a document with a missing required field, when I save it, then the response is 422 and names the missing field.
+- [x] **AC4.1** — Given a truck, when I record a licence with an expiry date, then the licence is stored against the truck and its expiry date is kept as a civil date.
+- [x] **AC4.2** — Given a truck, when I record a registration and an insurance, then both are stored against the same truck.
+- [x] **AC4.3** — Given a truck, when I record a document with no expiry date, then the document is stored as non-expiring, not as expired.
+- [x] **AC4.4** — Given a document with a missing required field, when I save it, then the response is 422 and names the missing field.
 
 ## Technical Notes
 

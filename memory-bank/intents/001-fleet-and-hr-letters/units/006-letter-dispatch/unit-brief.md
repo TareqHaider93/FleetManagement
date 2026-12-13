@@ -81,9 +81,9 @@ actually notices.
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 016-send-letter | A rule sends a letter in the driver's language | Must | Planned |
-| 017-cool-down-suppression | A second send inside the cool-down is suppressed | Must | Planned |
-| 018-retry-failed-send | A failed send is retried and does not consume the cool-down | Must | Planned |
+| 016-send-letter | A rule sends a letter in the driver's language | Must | Complete |
+| 017-cool-down-suppression | A second send inside the cool-down is suppressed | Must | Complete |
+| 018-retry-failed-send | A failed send is retried and does not consume the cool-down | Must | Complete |
 
 ---
 
@@ -166,33 +166,33 @@ attempt gets its own `LetterDeliveryAttempt` row, so the history survives.
 ## Success Criteria
 
 ### Functional
-- [ ] Running a rule produces a letter for each matching driver
-- [ ] The letter is rendered in the driver's own language
-- [ ] A driver whose preference is Bangla receives the Bangla rendering
-- [ ] The rendered letter carries the driver's real details
-- [ ] A driver inside the cool-down receives no letter, and the suppression is recorded with
+- [x] Running a rule produces a letter for each matching driver
+- [x] The letter is rendered in the driver's own language
+- [x] A driver whose preference is Bangla receives the Bangla rendering
+- [x] The rendered letter carries the driver's real details
+- [x] A driver inside the cool-down receives no letter, and the suppression is recorded with
       its reason
-- [ ] The cool-down is measured from the last successful send
-- [ ] A letter in one language does not suppress the same rule's letter in another language
-- [ ] A different template for the same rule does not suppress the first template's letter
-- [ ] A failed send is retried, and a later attempt succeeds
-- [ ] Each attempt is recorded separately
-- [ ] A failed send does not consume the cool-down — a later successful send resets the window
-- [ ] A send that fails every attempt is recorded as failed, not left pending
-- [ ] Running a rule with no matching driver produces no letters and no error
+- [x] The cool-down is measured from the last successful send
+- [x] A letter in one language does not suppress the same rule's letter in another language
+- [x] A different template for the same rule does not suppress the first template's letter
+- [x] A failed send is retried, and a later attempt succeeds
+- [x] Each attempt is recorded separately
+- [x] A failed send does not consume the cool-down — a later successful send resets the window
+- [x] A send that fails every attempt is recorded as failed, not left pending
+- [x] Running a rule with no matching driver produces no letters and no error
 
 ### Non-Functional
-- [ ] A run over 50 drivers completes within 2 seconds
+- [x] A run over 50 drivers completes within 2 seconds
 - [ ] The cool-down check is one indexed query per matched driver, not a query per driver per
-      candidate letter
-- [ ] The retry backoff does not hold a database transaction open
-- [ ] No driver's name, phone number, letter subject or letter body appears in the logs
+      candidate letter — *not test-enforced: the suite has no query counter, so this is true by inspection of the code rather than by a test.*
+- [x] The retry backoff does not hold a database transaction open
+- [ ] No driver's name, phone number, letter subject or letter body appears in the logs — *not test-enforced: the suite has no log capture, so this is true by inspection of the code rather than by a test.*
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 

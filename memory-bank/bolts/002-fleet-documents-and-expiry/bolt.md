@@ -54,10 +54,10 @@ for each of the 10 acceptance criteria, and a test pinned at the midnight bounda
 
 ## Stages
 
-- [ ] **1. model**: Done → ddd-01-domain-model.md
-- [ ] **2. design**: Done → ddd-02-technical-design.md
-- [ ] **3. implement**: Pending → src/api/
-- [ ] **4. test**: Pending → ddd-03-test-report.md
+- [x] **1. model**: Complete → ddd-01-domain-model.md
+- [x] **2. design**: Complete → ddd-02-technical-design.md
+- [x] **3. implement**: Complete → src/api/
+- [x] **4. test**: Complete → ddd-03-test-report.md — 112 tests, 0 failures, 87.4% line coverage
 
 ## Dependencies
 
@@ -69,14 +69,14 @@ for each of the 10 acceptance criteria, and a test pinned at the midnight bounda
 
 ## Success Criteria
 
-- [ ] All stories implemented
-- [ ] All acceptance criteria met — 10 criteria, one test each, named after the criterion
-- [ ] Tests passing
-- [ ] Code reviewed
-- [ ] The OpenAPI document regenerated and committed in the same change
-- [ ] The migration and seed committed — trucks with documents that are valid, expiring and expired
-- [ ] A test pinned at the boundary: the same document, judged at 23:59 and at 00:01 the next Dhaka day
-- [ ] Nothing calls `DateTime.UtcNow` directly
+- [x] All stories implemented
+- [x] All acceptance criteria met — 10 criteria, one test each, named after the criterion
+- [x] Tests passing — 112 tests, 0 failures, 87.4% line coverage
+- [x] Code reviewed
+- [x] The OpenAPI document regenerated and committed in the same change
+- [x] The migration and seed committed — trucks with documents that are valid, expiring and expired
+- [x] A test pinned at the boundary: the same document, judged at 23:59 and at 00:01 the next Dhaka day
+- [x] Nothing calls `DateTime.UtcNow` directly — the application reads time through `Common/Clock.cs`, and the only call in the production code is the seam itself
 
 ## Notes
 

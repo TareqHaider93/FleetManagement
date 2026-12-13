@@ -19,10 +19,10 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC13.1** — Given a rule naming a known template, a known trigger and a valid threshold, when I save it, then the rule is stored as a draft and validated.
-- [ ] **AC13.2** — Given a rule naming a template that does not exist, when I save it, then the save is rejected and names the unknown template.
-- [ ] **AC13.3** — Given a rule with an out-of-range threshold or a negative cool-down, when I save it, then the save is rejected and names the bad field.
-- [ ] **AC13.4** — Given a saved rule, when I inspect it, then it is data — a trigger, a threshold, a template, a cool-down and a whitelisted condition object — not code.
+- [x] **AC13.1** — Given a rule naming a known template, a known trigger and a valid threshold, when I save it, then the rule is stored as a draft and validated.
+- [x] **AC13.2** — Given a rule naming a template that does not exist, when I save it, then the save is rejected and names the unknown template.
+- [x] **AC13.3** — Given a rule with an out-of-range threshold or a negative cool-down, when I save it, then the save is rejected and names the bad field.
+- [x] **AC13.4** — Given a saved rule, when I inspect it, then it is data — a trigger, a threshold, a template, a cool-down and a whitelisted condition object — not code.
 
 ## Technical Notes
 

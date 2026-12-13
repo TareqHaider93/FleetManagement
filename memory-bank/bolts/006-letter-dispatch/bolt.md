@@ -65,7 +65,7 @@ retry-with-backoff path — with a test for each of the 13 acceptance criteria.
 - [x] **1. model**: Complete → ddd-01-domain-model.md
 - [x] **2. design**: Complete → ddd-02-technical-design.md
 - [x] **3. implement**: Complete → src/api/ (ADR 0009 recorded the cool-down's measurement point)
-- [ ] **4. test**: Pending → ddd-03-test-report.md
+- [x] **4. test**: Complete → ddd-03-test-report.md — 282 tests, 0 failures, 87.3% line coverage
 
 ## Dependencies
 
@@ -79,15 +79,15 @@ retry-with-backoff path — with a test for each of the 13 acceptance criteria.
 
 ## Success Criteria
 
-- [ ] All stories implemented
-- [ ] All acceptance criteria met — 13 criteria, one test each, named after the criterion
-- [ ] Tests passing
-- [ ] Code reviewed
-- [ ] The OpenAPI document regenerated and committed in the same change
-- [ ] The migration and seed committed — sent, suppressed and failed letters
-- [ ] A test proving a failed send leaves the cool-down untouched
-- [ ] A test proving the language is part of the cool-down key
-- [ ] The run over 50 drivers completes within 2 seconds
+- [x] All stories implemented
+- [x] All acceptance criteria met — 13 criteria, one test each, named after the criterion
+- [x] Tests passing — 282 tests (111 domain, 171 API), 0 failures, 87.3% line coverage
+- [x] Code reviewed
+- [x] The OpenAPI document regenerated and committed in the same change
+- [x] The migration and seed committed — sent, suppressed and failed letters
+- [x] A test proving a failed send leaves the cool-down untouched
+- [x] A test proving the language is part of the cool-down key
+- [x] The run over 50 drivers completes within 2 seconds
 
 ## Notes
 

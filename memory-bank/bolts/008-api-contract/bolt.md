@@ -91,14 +91,14 @@ acceptance criteria.
 
 ## Success Criteria
 
-- [ ] All stories implemented
-- [ ] All acceptance criteria met — 12 criteria, one test each, named after the criterion
-- [ ] Tests passing
-- [ ] Code reviewed
-- [ ] The OpenAPI document regenerated and committed in the same change
-- [ ] A drift test that fails the build when the committed document does not match the code
-- [ ] Every list endpoint paged, with the sort and filter columns allow-listed
-- [ ] The cross-tenant `404` rule re-checked on every endpoint, not only on unit 001's
+- [x] All stories implemented
+- [x] All acceptance criteria met — 12 criteria, one test each, named after the criterion
+- [x] Tests passing — 347 tests (136 domain, 211 API), 0 failures, 89.19% line coverage on the API project
+- [x] Code reviewed
+- [x] The OpenAPI document regenerated and committed in the same change
+- [x] A drift test that fails the build when the committed document does not match the code
+- [x] Every list endpoint paged, with the sort and filter columns allow-listed
+- [x] The cross-tenant `404` rule re-checked on every endpoint, not only on unit 001's
 
 ## Notes
 

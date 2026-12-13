@@ -74,8 +74,8 @@ to defend them.
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 019-dry-run | Dry run renders letters and sends nothing | Must | Planned |
-| 020-letter-log | List sent letters and suppressions | Must | Planned |
+| 019-dry-run | Dry run renders letters and sends nothing | Must | Complete |
+| 020-letter-log | List sent letters and suppressions | Must | Complete |
 
 ---
 
@@ -146,29 +146,29 @@ other endpoint — the scope is applied in the data layer, not by a filter in th
 ## Success Criteria
 
 ### Functional
-- [ ] A dry run returns a rendered letter for each matching driver
-- [ ] The rendered letter carries the driver's real name and details
-- [ ] A dry run sends nothing — the transport is never called
-- [ ] A dry run does not consume the cool-down
-- [ ] A dry run shows which letters *would* be suppressed by the cool-down
-- [ ] The dry run is recorded, with its mode and its counts
-- [ ] The letter log lists the sent letters for the caller's company
-- [ ] The letter log lists the suppressed letters with the reason for each
-- [ ] The letter log can be filtered by driver, by rule and by status
-- [ ] The letter log does not show another company's letters
-- [ ] A letter's subject and body in the log are the ones that were sent, not a re-rendering
+- [x] A dry run returns a rendered letter for each matching driver
+- [x] The rendered letter carries the driver's real name and details
+- [x] A dry run sends nothing — the transport is never called
+- [x] A dry run does not consume the cool-down
+- [x] A dry run shows which letters *would* be suppressed by the cool-down
+- [x] The dry run is recorded, with its mode and its counts
+- [x] The letter log lists the sent letters for the caller's company
+- [x] The letter log lists the suppressed letters with the reason for each
+- [x] The letter log can be filtered by driver, by rule and by status
+- [x] The letter log does not show another company's letters
+- [x] A letter's subject and body in the log are the ones that were sent, not a re-rendering
       of a template edited since
 
 ### Non-Functional
-- [ ] A dry run over 50 drivers returns within 2 seconds
-- [ ] The letter log query is indexed on the scope and the filters
-- [ ] No letter body or driver phone number is written to the application log
+- [x] A dry run over 50 drivers returns within 2 seconds
+- [ ] The letter log query is indexed on the scope and the filters — *not test-enforced: the suite has no query counter, so this is true by inspection of the code rather than by a test.*
+- [ ] No letter body or driver phone number is written to the application log — *not test-enforced: the suite has no log capture, so this is true by inspection of the code rather than by a test.*
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 

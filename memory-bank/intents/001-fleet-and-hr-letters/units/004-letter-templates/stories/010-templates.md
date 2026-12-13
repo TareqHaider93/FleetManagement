@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC10.1** — Given an HR officer, when I save a template with placeholders and both language texts, then the template is stored as plain text with its placeholders.
-- [ ] **AC10.2** — Given an HR officer, when I edit a template, then the edit is saved and no release is needed.
-- [ ] **AC10.3** — Given a template, when it is stored, then its text is never evaluated, executed or interpolated beyond named placeholders.
+- [x] **AC10.1** — Given an HR officer, when I save a template with placeholders and both language texts, then the template is stored as plain text with its placeholders.
+- [x] **AC10.2** — Given an HR officer, when I edit a template, then the edit is saved and no release is needed.
+- [x] **AC10.3** — Given a template, when it is stored, then its text is never evaluated, executed or interpolated beyond named placeholders.
 
 ## Technical Notes
 

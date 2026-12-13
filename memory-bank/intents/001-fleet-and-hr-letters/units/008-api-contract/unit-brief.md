@@ -81,9 +81,9 @@ endpoints that did not exist yet.
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 021-paged-lists | Lists are paged, sortable and filterable | Must | Planned |
-| 022-error-contract | Errors are typed and name the bad fields | Must | Planned |
-| 023-openapi-current | The OpenAPI document matches the code | Must | Planned |
+| 021-paged-lists | Lists are paged, sortable and filterable | Must | Complete |
+| 022-error-contract | Errors are typed and name the bad fields | Must | Complete |
+| 023-openapi-current | The OpenAPI document matches the code | Must | Complete |
 
 ---
 
@@ -167,32 +167,32 @@ regenerate it fails the build.
 ## Success Criteria
 
 ### Functional
-- [ ] Every list endpoint returns a page of results with the total count
-- [ ] Every list endpoint accepts a page number and a page size
-- [ ] Every list endpoint accepts a sort field and a sort direction
-- [ ] Every list endpoint accepts the filters it declares
-- [ ] An unknown sort field is refused with a `422` naming it
-- [ ] An unknown filter is refused with a `422` naming it
-- [ ] A filter cannot widen the tenant scope — another company's rows never appear
-- [ ] Every error response has the shape `{errors: [{field, code, message}]}`
-- [ ] Every validation error names the field that is wrong
-- [ ] No error response contains a stack trace
-- [ ] The status codes are the documented set, and nothing else is returned
-- [ ] A cross-tenant record answers `404` on every endpoint, not `403`
-- [ ] The OpenAPI document is generated from the running application
-- [ ] The generated document matches the committed document, and a drift fails the build
-- [ ] The OpenAPI document is regenerated and committed in the same change as the code
+- [x] Every list endpoint returns a page of results with the total count
+- [x] Every list endpoint accepts a page number and a page size
+- [x] Every list endpoint accepts a sort field and a sort direction
+- [x] Every list endpoint accepts the filters it declares
+- [x] An unknown sort field is refused with a `422` naming it
+- [x] An unknown filter is refused with a `422` naming it
+- [x] A filter cannot widen the tenant scope — another company's rows never appear
+- [x] Every error response has the shape `{errors: [{field, code, message}]}`
+- [x] Every validation error names the field that is wrong
+- [x] No error response contains a stack trace
+- [x] The status codes are the documented set, and nothing else is returned
+- [x] A cross-tenant record answers `404` on every endpoint, not `403`
+- [x] The OpenAPI document is generated from the running application
+- [x] The generated document matches the committed document, and a drift fails the build
+- [x] The OpenAPI document is regenerated and committed in the same change as the code
 
 ### Non-Functional
-- [ ] A list endpoint responds within 200 ms at p95 on the seeded data
-- [ ] Paging is applied in the database, not in memory
-- [ ] The OpenAPI document is generated without starting external dependencies
+- [x] A list endpoint responds within 200 ms at p95 on the seeded data
+- [ ] Paging is applied in the database, not in memory — *not test-enforced: the existing test is inferential — it proves the count ran as a query, not that Take and Skip reach the database.*
+- [x] The OpenAPI document is generated without starting external dependencies
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 

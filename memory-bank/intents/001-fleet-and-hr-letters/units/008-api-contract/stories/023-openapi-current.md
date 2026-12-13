@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC23.1** — Given the API, when the OpenAPI document is regenerated, then the diff against the committed document is empty.
-- [ ] **AC23.2** — Given the committed OpenAPI document, when its location is checked, then it is named openapi, swagger or api-docs, and sits at most four folders deep.
-- [ ] **AC23.3** — Given the OpenAPI document, when it is read, then it describes every endpoint the code exposes, with examples.
+- [x] **AC23.1** — Given the API, when the OpenAPI document is regenerated, then the diff against the committed document is empty.
+- [x] **AC23.2** — Given the committed OpenAPI document, when its location is checked, then it is named openapi, swagger or api-docs, and sits at most four folders deep.
+- [x] **AC23.3** — Given the OpenAPI document, when it is read, then it describes every endpoint the code exposes, with examples.
 
 ## Technical Notes
 

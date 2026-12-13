@@ -19,8 +19,8 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC12.1** — Given a template whose text looks like code or a command, when it is saved, then it is stored as literal text and nothing is evaluated.
-- [ ] **AC12.2** — Given a template with an unknown placeholder name, when it renders, then the placeholder is left as written, and the template is not evaluated.
+- [x] **AC12.1** — Given a template whose text looks like code or a command, when it is saved, then it is stored as literal text and nothing is evaluated.
+- [x] **AC12.2** — Given a template with an unknown placeholder name, when it renders, then the placeholder is left as written, and the template is not evaluated.
 
 ## Technical Notes
 

@@ -82,9 +82,9 @@ drops.
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 007-assign-trip | Assign a truck and a driver to a trip | Must | Planned |
-| 008-idempotent-trip | A retried trip creation returns the original trip | Must | Planned |
-| 009-start-trip-mobile | Start a trip through the versioned mobile API | Must | Planned |
+| 007-assign-trip | Assign a truck and a driver to a trip | Must | Complete |
+| 008-idempotent-trip | A retried trip creation returns the original trip | Must | Complete |
+| 009-start-trip-mobile | Start a trip through the versioned mobile API | Must | Complete |
 
 ---
 
@@ -154,24 +154,24 @@ under `/api/v1/mobile/v1`, mounted alongside the public `/api/v1` group.
 ## Success Criteria
 
 ### Functional
-- [ ] A truck and a driver can be assigned to a trip
-- [ ] A repeated idempotency key returns the original trip, not a second one
-- [ ] A different idempotency key creates a new trip
-- [ ] The uniqueness is enforced by the database — a concurrent duplicate is refused
-- [ ] A trip can be started through the mobile API
-- [ ] A trip start is refused when a document has expired, and the refusal names the document
-- [ ] The expiry check runs at start, not only at assignment
+- [x] A truck and a driver can be assigned to a trip
+- [x] A repeated idempotency key returns the original trip, not a second one
+- [x] A different idempotency key creates a new trip
+- [x] The uniqueness is enforced by the database — a concurrent duplicate is refused
+- [x] A trip can be started through the mobile API
+- [x] A trip start is refused when a document has expired, and the refusal names the document
+- [x] The expiry check runs at start, not only at assignment
 
 ### Non-Functional
-- [ ] Trip creation responds within 250 ms at p95, including the expiry check
+- [ ] Trip creation responds within 250 ms at p95, including the expiry check — *not test-enforced: there is no timing test on the trip-creation endpoint.*
 - [ ] The replay path adds no extra query in the common case — the insert's outcome says
-      whether it was new
+      whether it was new — *not test-enforced: the suite has no query counter, so this is true by inspection of the code rather than by a test.*
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 

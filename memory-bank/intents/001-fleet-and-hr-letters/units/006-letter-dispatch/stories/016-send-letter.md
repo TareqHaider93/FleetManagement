@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC16.1** — Given an active rule and a driver who breaks it, when the rule runs, then a letter is sent in that driver's language.
-- [ ] **AC16.2** — Given a driver who does not break the rule, when the rule runs, then no letter is sent.
-- [ ] **AC16.3** — Given a sent letter, when it is stored, then it records the company, the driver, the rule, the template, the language and the send time.
+- [x] **AC16.1** — Given an active rule and a driver who breaks it, when the rule runs, then a letter is sent in that driver's language.
+- [x] **AC16.2** — Given a driver who does not break the rule, when the rule runs, then no letter is sent.
+- [x] **AC16.3** — Given a sent letter, when it is stored, then it records the company, the driver, the rule, the template, the language and the send time.
 
 ## Technical Notes
 

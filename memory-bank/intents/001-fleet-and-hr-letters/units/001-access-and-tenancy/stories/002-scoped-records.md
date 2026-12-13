@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC2.1** — Given a driver, when they list their records, then only records belonging to them are returned.
-- [ ] **AC2.2** — Given a manager, when they list their team's records, then only records belonging to their own team are returned.
-- [ ] **AC2.3** — Given a user of one client company, when they read any record, then the company filter is applied in the data-access layer, not in the endpoint.
+- [x] **AC2.1** — Given a driver, when they list their records, then only records belonging to them are returned.
+- [x] **AC2.2** — Given a manager, when they list their team's records, then only records belonging to their own team are returned.
+- [x] **AC2.3** — Given a user of one client company, when they read any record, then the company filter is applied in the data-access layer, not in the endpoint.
 
 ## Technical Notes
 

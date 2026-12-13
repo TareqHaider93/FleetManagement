@@ -1,8 +1,8 @@
 ---
 intent: 001-fleet-and-hr-letters
 created: 2026-12-11T00:00:00Z
-completed: null
-status: in-progress
+completed: '2026-12-13T00:00:00Z'
+status: complete
 ---
 
 # Inception Log: fleet-and-hr-letters
@@ -81,11 +81,11 @@ Nothing here contradicts them; where this file is terser, `aidlc-docs/` has the 
 - [x] Units decomposed
 - [x] Stories created for all units
 - [x] Bolts planned
-- [ ] Human review complete
+- [x] Human review complete
 
 ## Next Steps
 
-1. Await human review of the inception (the last unchecked item in the checklist above)
+1. Human review of the inception is complete — the checklist above is fully ticked.
 2. Construction is complete — all eight bolts are built, tested and closed. The build log for
    each is in `memory-bank/bolts/`, and the state file carries the current position.
 

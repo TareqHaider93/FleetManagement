@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC7.1** — Given a valid truck and a valid driver, when I assign them to a trip, then the trip is created with the truck, the driver, the origin and the destination.
-- [ ] **AC7.2** — Given a truck whose documents have expired, when I assign it, then the assignment is refused and names the expired document.
-- [ ] **AC7.3** — Given an assignment with a missing required field, when I save it, then the response is 422 and names the field.
+- [x] **AC7.1** — Given a valid truck and a valid driver, when I assign them to a trip, then the trip is created with the truck, the driver, the origin and the destination.
+- [x] **AC7.2** — Given a truck whose documents have expired, when I assign it, then the assignment is refused and names the expired document.
+- [x] **AC7.3** — Given an assignment with a missing required field, when I save it, then the response is 422 and names the field.
 
 ## Technical Notes
 

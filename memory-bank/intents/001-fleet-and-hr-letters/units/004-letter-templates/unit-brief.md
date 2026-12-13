@@ -79,9 +79,9 @@ that someone will eventually try to make execute. This unit proves that it never
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 010-templates | Create and edit a template as plain text | Must | Planned |
-| 011-render-bilingual | A template renders in the driver's language | Must | Planned |
-| 012-templates-never-execute | Template text is never executed | Must | Planned |
+| 010-templates | Create and edit a template as plain text | Must | Complete |
+| 011-render-bilingual | A template renders in the driver's language | Must | Complete |
+| 012-templates-never-execute | Template text is never executed | Must | Complete |
 
 ---
 
@@ -148,26 +148,26 @@ of those gives stored text a way to be *interpreted*. Substitution is a literal 
 ## Success Criteria
 
 ### Functional
-- [ ] A template can be created with English and Bangla subject and body
-- [ ] A template missing one of the two languages is refused, and the refusal names it
-- [ ] A template can be edited
-- [ ] A template renders in the driver's language, with the driver's details substituted
-- [ ] A template renders in both languages without error
-- [ ] `{{7*7}}` renders as the literal text `{{7*7}}`, not `49`
-- [ ] `<script>alert(1)</script>` renders as literal text, and is not interpreted
-- [ ] An unknown placeholder is left as-is rather than dropped or throwing
-- [ ] A missing placeholder value renders as an empty string, not as `{{name}}`
+- [x] A template can be created with English and Bangla subject and body
+- [x] A template missing one of the two languages is refused, and the refusal names it
+- [x] A template can be edited
+- [x] A template renders in the driver's language, with the driver's details substituted
+- [x] A template renders in both languages without error
+- [x] `{{7*7}}` renders as the literal text `{{7*7}}`, not `49`
+- [x] `<script>alert(1)</script>` renders as literal text, and is not interpreted
+- [x] An unknown placeholder is left as-is rather than dropped or throwing
+- [x] A missing placeholder value renders as an empty string, not as `{{name}}`
 
 ### Non-Functional
-- [ ] Rendering is a pure in-memory operation — no query, no I/O
-- [ ] No personal data appears in the logs when a template is rendered
-- [ ] A template body of a realistic length renders well under a millisecond
+- [x] Rendering is a pure in-memory operation — no query, no I/O
+- [ ] No personal data appears in the logs when a template is rendered — *not test-enforced: the suite has no log capture, so this is true by inspection of the code rather than by a test.*
+- [x] A template body of a realistic length renders well under a millisecond
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 

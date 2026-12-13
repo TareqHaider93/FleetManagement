@@ -81,7 +81,7 @@ expired document — with a test for each of the 10 acceptance criteria.
 - [x] All stories implemented
 - [x] All acceptance criteria met — 10 criteria, one test each, named after the criterion
 - [x] Tests passing — 139 tests, 0 failures
-- [ ] Code reviewed
+- [x] Code reviewed
 - [x] The OpenAPI document regenerated and committed in the same change
 - [x] The migration and seed committed — drivers, trucks, and trips in each state
 - [x] A test proving two concurrent requests with the same key produce exactly one trip

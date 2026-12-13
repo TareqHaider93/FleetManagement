@@ -19,11 +19,11 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC1.1** — Given a registered user with the right password, when they sign in, then a signed token carrying the user id, the client-company scope and the role is returned.
-- [ ] **AC1.2** — Given a registered user with the wrong password, when they sign in, then the request is rejected with 401 and no token is returned.
-- [ ] **AC1.3** — Given a request with no token or a malformed token, when it calls a protected endpoint, then the request is rejected with 401.
-- [ ] **AC1.4** — Given a stored password, when the database is inspected, then it is stored as a hash, never as plain text.
-- [ ] **AC1.5** — Given a user holding a token, when they call an endpoint reserved for another role, then the call is refused, because the role is checked on the server and not in the client.
+- [x] **AC1.1** — Given a registered user with the right password, when they sign in, then a signed token carrying the user id, the client-company scope and the role is returned.
+- [x] **AC1.2** — Given a registered user with the wrong password, when they sign in, then the request is rejected with 401 and no token is returned.
+- [x] **AC1.3** — Given a request with no token or a malformed token, when it calls a protected endpoint, then the request is rejected with 401.
+- [x] **AC1.4** — Given a stored password, when the database is inspected, then it is stored as a hash, never as plain text.
+- [x] **AC1.5** — Given a user holding a token, when they call an endpoint reserved for another role, then the call is refused, because the role is checked on the server and not in the client.
 
 ## Technical Notes
 

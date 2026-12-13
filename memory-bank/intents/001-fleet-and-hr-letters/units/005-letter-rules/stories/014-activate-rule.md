@@ -19,10 +19,10 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC14.1** — Given a validated draft rule, when I activate it, then the rule becomes active.
-- [ ] **AC14.2** — Given an active rule for the same trigger, when I activate a new one for that trigger, then the old rule is retired in the same operation, so exactly one is active.
-- [ ] **AC14.3** — Given an activation that would leave two active rules, when the write is attempted, then the database constraint refuses it, so the state can never be reached.
-- [ ] **AC14.4** — Given a draft rule, when it is inactive, then it sends nothing.
+- [x] **AC14.1** — Given a validated draft rule, when I activate it, then the rule becomes active.
+- [x] **AC14.2** — Given an active rule for the same trigger, when I activate a new one for that trigger, then the old rule is retired in the same operation, so exactly one is active.
+- [x] **AC14.3** — Given an activation that would leave two active rules, when the write is attempted, then the database constraint refuses it, so the state can never be reached.
+- [x] **AC14.4** — Given a draft rule, when it is inactive, then it sends nothing.
 
 ## Technical Notes
 

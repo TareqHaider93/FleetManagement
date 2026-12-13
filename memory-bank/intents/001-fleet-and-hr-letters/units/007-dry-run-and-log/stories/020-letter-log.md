@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC20.1** — Given sent and suppressed letters, when I list them, then both appear, each with its company, driver, rule, template, language and outcome.
-- [ ] **AC20.2** — Given a list of letters, when I request it, then it is paged.
-- [ ] **AC20.3** — Given a list of letters, when I filter it, then it is filterable by driver, rule and outcome.
+- [x] **AC20.1** — Given sent and suppressed letters, when I list them, then both appear, each with its company, driver, rule, template, language and outcome.
+- [x] **AC20.2** — Given a list of letters, when I request it, then it is paged.
+- [x] **AC20.3** — Given a list of letters, when I filter it, then it is filterable by driver, rule and outcome.
 
 ## Technical Notes
 

@@ -19,8 +19,8 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC3.1** — Given a record belonging to another client company, when the caller reads it by id, then the response is 404, never 403, and the body names no such record.
-- [ ] **AC3.2** — Given a record belonging to another client company, when the caller lists the collection it belongs to, then the record is absent from the result.
+- [x] **AC3.1** — Given a record belonging to another client company, when the caller reads it by id, then the response is 404, never 403, and the body names no such record.
+- [x] **AC3.2** — Given a record belonging to another client company, when the caller lists the collection it belongs to, then the record is absent from the result.
 
 ## Technical Notes
 

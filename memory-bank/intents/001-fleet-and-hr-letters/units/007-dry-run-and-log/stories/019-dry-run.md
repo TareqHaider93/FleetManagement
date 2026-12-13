@@ -19,9 +19,9 @@ implemented: true
 
 ## Acceptance Criteria
 
-- [ ] **AC19.1** — Given an active rule, when I dry run it for a set of drivers, then the rendered letters, in both languages, are returned.
-- [ ] **AC19.2** — Given the same dry run, when I check what was sent, then nothing was sent.
-- [ ] **AC19.3** — Given a dry run, when I inspect the log, then it is recorded as a dry run, so HR can act on the output.
+- [x] **AC19.1** — Given an active rule, when I dry run it for a set of drivers, then the rendered letters, in both languages, are returned.
+- [x] **AC19.2** — Given the same dry run, when I check what was sent, then nothing was sent.
+- [x] **AC19.3** — Given a dry run, when I inspect the log, then it is recorded as a dry run, so HR can act on the output.
 
 ## Technical Notes
 

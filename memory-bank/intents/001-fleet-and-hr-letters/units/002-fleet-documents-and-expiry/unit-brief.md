@@ -78,9 +78,9 @@ with an expired licence and expired insurance.
 ### Stories
 | Story ID | Title | Priority | Status |
 |----------|-------|----------|--------|
-| 004-record-documents | Record a truck's licence, registration and insurance | Must | Planned |
-| 005-expiry-dhaka-time | Expiry status is computed in Dhaka time | Must | Planned |
-| 006-expired-blocks | An expired document blocks assignment and names the document | Must | Planned |
+| 004-record-documents | Record a truck's licence, registration and insurance | Must | Complete |
+| 005-expiry-dhaka-time | Expiry status is computed in Dhaka time | Must | Complete |
+| 006-expired-blocks | An expired document blocks assignment and names the document | Must | Complete |
 
 ---
 
@@ -149,25 +149,25 @@ instead of mocking the system time.
 ## Success Criteria
 
 ### Functional
-- [ ] A licence, a registration and an insurance can all be recorded for a truck
-- [ ] A document whose expiry date is today is still valid
-- [ ] A document that expired yesterday is expired
-- [ ] Expiry is judged in Dhaka time, not UTC — the same document is valid on one side of the
+- [x] A licence, a registration and an insurance can all be recorded for a truck
+- [x] A document whose expiry date is today is still valid
+- [x] A document that expired yesterday is expired
+- [x] Expiry is judged in Dhaka time, not UTC — the same document is valid on one side of the
       midnight boundary and expired on the other
-- [ ] The refusal names the expired document
-- [ ] The status is computed per document type, so one expired insurance does not hide a valid
+- [x] The refusal names the expired document
+- [x] The status is computed per document type, so one expired insurance does not hide a valid
       licence
 
 ### Non-Functional
 - [ ] The expiry check adds no measurable latency — it is one comparison against an injected
-      date, not a query per document
-- [ ] No personal data is logged when a document is read
+      date, not a query per document — *not test-enforced: the suite has no query counter, so the "one comparison, not a query per document" claim is true by inspection rather than by a test.*
+- [ ] No personal data is logged when a document is read — *not test-enforced: the suite has no log capture, so this is true by inspection of the code rather than by a test.*
 
 ### Quality
-- [ ] Code coverage > 80% on the API project
-- [ ] All acceptance criteria met, each with a test named after it
-- [ ] The linter reports no errors
-- [ ] The OpenAPI document is regenerated and committed in the same change
+- [x] Code coverage > 80% on the API project
+- [x] All acceptance criteria met, each with a test named after it
+- [x] The linter reports no errors
+- [x] The OpenAPI document is regenerated and committed in the same change
 
 ---
 
