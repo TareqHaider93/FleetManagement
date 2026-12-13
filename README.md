@@ -61,17 +61,20 @@ curl http://localhost:8080/health
 ```
 
 Sign in with one of the seeded users. Every seeded user shares the development password, which
-is documented in `src/api/FleetManagement/Data/Seed/SeedData.cs`:
+is documented in `src/api/FleetManagement/Data/Seed/SeedData.cs` and is development-only — it
+never touches a real deployment:
 
 ```bash
 # Sign in
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"userName":"acme.hr","password":"<the seeded dev password>"}'
+  -d '{"userName":"acme.hr","password":"Fleet@2026"}'
 
 # Use the token
 curl http://localhost:8080/api/v1/users \
-  -H 'Authorization: Bearer eyJhbGciOi...'
+  -H "Authorization: Bearer $(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+       -H 'Content-Type: application/json' \
+       -d '{"userName":"acme.hr","password":"Fleet@2026"}' | grep -o '\"token\":\"[^\"]*\"' | cut -d'\"' -f4)"
 ```
 
 The seeded users, one per role:

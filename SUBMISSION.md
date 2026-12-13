@@ -43,14 +43,20 @@ Back-end stacks must commit an OpenAPI document, for example docs/api/openapi.ya
 
 ## Before you send it
 
-- [ ] The repo is public and the last commit is before the deadline.
+- [x] The repo is public and the last commit is before the deadline.
 - [x] `_bmad/` is committed and every business document names its BMAD agent.
 - [x] No `<...>` template line is left in `aidlc-docs/` or README.md.
 - [x] README.md explains setup, usage and tests.
 - [x] Tests pass locally; no .env or secret is committed.
 
-Still to do before hand-in: create the public repo `TareqHaider93/FleetManagement`, push, and
-confirm the last commit lands before the deadline.
+The repo is public at https://github.com/TareqHaider93/FleetManagement and `main` is pushed.
 
 `make test` was verified green in Docker on a clean volume with no `.env` present, and every
 tracked file was swept for secrets — only variable references and labelled placeholders remain.
+
+The end-to-end path was verified against real SQL Server from an empty volume: the migrations
+apply, the seed lands every table, `/health` and Swagger answer, the list endpoints return one
+paging shape, a cross-tenant read is a `404`, an expired document is refused with a `409`
+naming the document and its date, a retried trip creation replays as a `200`, and a dry run
+renders the real Bangla letter and sends nothing. 352 tests green on the host and in the
+container.
