@@ -88,6 +88,15 @@ The seeded users, one per role:
 | `green.manager` | Green Valley Cargo | Fleet manager |
 | `green.driver1` | Green Valley Cargo | Driver (Bangla) |
 
+**The seed fixes some identifiers and leaves others to the database.** A rule points at its
+template by id and a letter at its driver by id, so those identifiers are fixed. A truck
+document is identified by its truck and its type, and a delivery attempt by its letter and its
+attempt number, so their identifiers are left to the database. SQL Server refuses an explicit
+value for an identity column unless `IDENTITY_INSERT` is on for that table — and refuses a row
+with no explicit value while it is on — so the two have to agree table by table. That agreement
+is what `src/api/FleetManagement/Data/Seed/IdentityInsert.cs` holds, and
+`src/tests/FleetManagement.Api.Tests/Data/SeedIdentityInsertTests.cs` asserts it.
+
 The seeded trucks cover the three cases that matter. Truck 1's documents are all valid; truck 2's
 licence expires today and is still valid for the whole of that day; truck 3's insurance expired
 yesterday; truck 4's insurance never expires; truck 5's licence and insurance both expired.

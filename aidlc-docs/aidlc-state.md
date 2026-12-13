@@ -23,7 +23,7 @@ human review gate on the inception.
 | Stories | Done | 23 stories with Given/When/Then criteria in `aidlc-docs/stories/`, each traced to a requirement. Cross-referenced from `memory-bank/story-index.md`. |
 | Inception | Awaiting review | The intent `001-fleet-and-hr-letters` is elaborated in `memory-bank/intents/001-fleet-and-hr-letters/`: `requirements.md` (7 FRs, 5 NFR groups), `system-context.md` (C4 diagram), `units.md` (8 units), 8 unit briefs, 23 story files and 8 planned bolts under `memory-bank/bolts/`. The spec.md artifact validator reports zero issues. The last open item is human review. |
 | Implementation | Done | V1 through V8 are built. The API serves `/health`, sign-in, the company and user endpoints, the truck-document endpoints, the versioned mobile trip surface, the letter-template endpoints, the letter-rule endpoints, the letter-dispatch endpoints and the letter log, with Swagger. Every list is paged, sortable and filterable under one contract, and every error is typed. |
-| Verification | In progress | 352 tests green across the two test projects — 136 domain-invariant tests and 216 API tests. Line coverage on the API project is 89.19%, 90.81% across both. The end-to-end path has been run against real SQL Server from an empty volume with no `.env` present. |
+| Verification | In progress | 352 tests green across the two test projects — 136 domain-invariant tests and 216 API tests. Line coverage on the API project is 88.56%, 90.15% across both. The end-to-end path has been run against real SQL Server from an empty volume with no `.env` present. |
 
 ## The bolts
 
