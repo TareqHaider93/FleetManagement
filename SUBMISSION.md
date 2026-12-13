@@ -11,7 +11,7 @@ below into the module's learner list.
 | Repo | TareqHaider93/FleetManagement |
 | Project | project-3 |
 | Track | code |
-| Stack | .NET 10 minimal API in src/api/, tests in src/tests/ |
+| Stack | .NET 10 minimal API in src/api/, xUnit tests in src/tests/ |
 
 The project is an API — no screens, so there is no UI-test part to list.
 
@@ -27,7 +27,6 @@ folders.
     track: code
     parts:
       - { path: src/api, stack: dotnet }
-      - { path: src/tests, stack: dotnet }
 ```
 
 ## Permitted stack names (short list)
