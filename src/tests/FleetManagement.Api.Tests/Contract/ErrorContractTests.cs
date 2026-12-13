@@ -53,7 +53,7 @@ public class ErrorContractTests(ApiFactory factory) : IClassFixture<ApiFactory>
         body.Errors[0].Message.Should().NotBeNullOrWhiteSpace();
     }
 
-    // AC22.1 — a value that cannot be read is a 422 and it names the field, rather than
+    // AC22.2 — a value that cannot be read is a 422 and it names the field, rather than
     // silently matching nothing.
     [Fact]
     public async Task an_invalid_value_is_refused_and_named()
@@ -71,7 +71,7 @@ public class ErrorContractTests(ApiFactory factory) : IClassFixture<ApiFactory>
         body.Errors[0].Code.Should().Be(ErrorCodes.Invalid);
     }
 
-    // AC22.1 — a record that does not exist is a 404 in the same shape as every other
+    // AC22.3 — a record that does not exist is a 404 in the same shape as every other
     // failure.
     [Fact]
     public async Task a_record_that_does_not_exist_answers_404()
@@ -90,7 +90,7 @@ public class ErrorContractTests(ApiFactory factory) : IClassFixture<ApiFactory>
         body.Errors[0].Code.Should().Be(ErrorCodes.NotFound);
     }
 
-    // AC22.1 — a write that collides with what is already there is a 409.
+    // AC22.4 — a write that collides with what is already there is a 409.
     [Fact]
     public async Task a_write_that_conflicts_answers_409()
     {
@@ -118,7 +118,7 @@ public class ErrorContractTests(ApiFactory factory) : IClassFixture<ApiFactory>
         body.Errors[0].Code.Should().Be(ErrorCodes.Conflict);
     }
 
-    // AC22.2 — an internal fault carries no stack trace and no internal detail. The fault is
+    // AC22.5 — an internal fault carries no stack trace and no internal detail. The fault is
     // provoked by asking for a document against a truck that does not exist, which reaches
     // the database as a foreign-key failure.
     [Fact]
@@ -152,7 +152,7 @@ public class ErrorContractTests(ApiFactory factory) : IClassFixture<ApiFactory>
         body.Errors[0].Message.Should().NotBeNullOrWhiteSpace();
     }
 
-    // AC22.3 — a timestamp in a response is shown in Dhaka time, so a reader in the depot
+    // AC22.6 — a timestamp in a response is shown in Dhaka time, so a reader in the depot
     // sees the wall-clock time they expect and not UTC.
     [Fact]
     public async Task a_timestamp_in_a_response_is_shown_in_dhaka_time()

@@ -163,7 +163,7 @@ public class RuleValidatorTests
         failure!.Field.Should().Be("templateId");
     }
 
-    // A template that cannot render in both languages is refused, naming the template.
+    // AC11.3 — a template that cannot render in both languages is refused, naming the template.
     [Fact]
     public void a_template_that_cannot_render_in_both_languages_is_refused()
     {

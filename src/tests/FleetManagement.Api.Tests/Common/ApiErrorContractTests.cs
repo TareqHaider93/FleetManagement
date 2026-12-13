@@ -58,6 +58,7 @@ public class ApiErrorContractTests
         body.Errors[0].Code.Should().Be(ErrorCodes.Invalid);
     }
 
+    // AC22.5 — the error body is the fixed message, never the exception.
     [Fact]
     public void internal_body_carries_no_stack_trace()
     {
@@ -148,6 +149,7 @@ public class ApiErrorContractTests
         body.Errors[0].Code.Should().Be(ErrorCodes.NotFound);
     }
 
+    // AC22.4 — a write that conflicts with the current state is a 409.
     [Fact]
     public void a_concurrent_write_becomes_a_409()
     {

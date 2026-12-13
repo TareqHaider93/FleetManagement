@@ -34,6 +34,7 @@ public class LetterDispatchEndpointTests(ApiFactory factory) : IClassFixture<Api
 
     // AC16.1 — given an active rule and a driver who breaks it, when the rule runs, then a
     // letter is sent in that driver's language.
+    // AC11.4 — the text of that letter is the text of that language.
     [Fact]
     public async Task a_letter_is_sent_in_the_drivers_own_language()
     {

@@ -209,7 +209,7 @@ public class LetterRuleEndpointTests(ApiFactory factory) : IClassFixture<ApiFact
         body!.Errors[0].Field.Should().Be("triggerType");
     }
 
-    // A template that cannot render in both languages is refused.
+    // AC11.3 — a template that cannot render in both languages is refused.
     [Fact]
     public async Task a_template_that_cannot_render_in_both_languages_is_refused()
     {
