@@ -1,3 +1,12 @@
+# The whole stack runs with one command and no setup file:
+#
+#   docker compose up -d --wait
+#
+# Every value below has a development default, so there is nothing to fill in and no secret to
+# pass. The four environment variables that matter are named in README.md and .env.example, and
+# all four are optional: the defaults are for local development only and must be changed before
+# anything is shared.
+
 services:
   api:
     build:
@@ -5,14 +14,36 @@ services:
       dockerfile: Dockerfile
       target: runtime
     ports:
-      - "8080:8080"
+      - "${Fleet_Api_Port:-8080}:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      # The database is reached by its service name on the compose network, not through the
+      # published port, so the API needs no knowledge of what the host maps it to.
       ConnectionStrings__Fleet: "Server=db,1433;Database=FleetManagement;User Id=sa;Password=${Fleet_Db_Container_Secret:-Fleet_Local_9x!2Qw};TrustServerCertificate=True;Encrypt=False"
       Jwt__Key: "${Jwt__Key:-dev-only-signing-key-change-me-32ch+}"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      # The API is not "up" when the process starts - it is up when the migrations have been
+      # applied and the seed has landed. A health check against the health endpoint is what
+      # tells a waiting script that the service is genuinely ready to be called.
+      #
+      # The .NET runtime image has no curl and no wget, so the check opens a socket with bash's
+      # own /dev/tcp and reads the response. Nothing is installed and no layer is added.
+      #
+      # The check runs through bash on purpose: CMD-SHELL uses /bin/sh, which on this image is
+      # dash, and dash has no /dev/tcp at all.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c "exec 3<>/dev/tcp/localhost/8080 &&
+          printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '\"status\":\"ok\"' <&3"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
     restart: unless-stopped
 
   db:
@@ -22,7 +53,11 @@ services:
       MSSQL_SA_PASSWORD: "${Fleet_Db_Container_Secret:-Fleet_Local_9x!2Qw}"
       MSSQL_PID: "Developer"
     ports:
-      - "1433:1433"
+      # The published port is a convenience for running the API on the host, not a requirement:
+      # the API inside the compose network reaches the database as "db". It is configurable so the
+      # stack still starts on a machine that already has something on 1433. Set
+      # Fleet_Db_Host_Port to a free port to move it.
+      - "${Fleet_Db_Host_Port:-1433}:1433"
     volumes:
       - fleet-sql-data:/var/opt/mssql
     healthcheck:

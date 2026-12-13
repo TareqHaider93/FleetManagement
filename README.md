@@ -15,41 +15,80 @@ mobile API, designed to be called once per screen, with errors a phone can displ
 
 ## Setup
 
-Docker is the only prerequisite, plus `make` for the commands below. The whole stack — API and
-database — runs in containers, so no .NET SDK is needed on the host.
+Docker is the only prerequisite. The whole stack — API and database — runs in containers, so no
+.NET SDK is needed on the host.
 
 ```bash
 git clone https://github.com/TareqHaider93/FleetManagement.git
 cd FleetManagement
+docker compose up -d --wait
 ```
 
-The stack runs without any setup file — `docker-compose.yml` carries dev-only defaults for the
-database password and the token signing key. For anything you intend to keep, copy the example
-and change them:
+That is the whole setup. One command, no setup file, no secret on the command line. It builds the
+images, starts SQL Server, waits for it to accept connections, applies the migrations, seeds the
+database, starts the API and returns only when the API answers `/health` — so when the command
+returns, the service is genuinely ready to be called.
+
+The API is then on `http://localhost:8080`, and Swagger is at `http://localhost:8080/swagger`.
+
+### Environment variables
+
+**None of these are required.** Every one has a development default in `docker-compose.yml`, so
+the command above works on a fresh clone with no `.env` file at all. Set one only if you need to
+change the default.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `Fleet_Api_Port` | `8080` | The host port the API is published on. Change it if 8080 is taken. |
+| `Fleet_Db_Host_Port` | `1433` | The host port SQL Server is published on. It is only needed to run the API on the host instead of in a container — inside the compose network the API reaches the database as `db`. Change it if 1433 is taken. |
+| `Fleet_Db_Container_Secret` | a development-only password | The `sa` password for the local database container. Must be 8 characters or more with an upper case, a lower case, a digit and a symbol. |
+| `Jwt__Key` | a development-only signing key | The key that signs the access tokens. At least 32 bytes. |
+
+The two defaults are **for local development only**. Change them before anything is shared:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set `Fleet_Db_Container_Secret` to a strong password (upper case, lower case,
-digit and symbol, 8 characters or more). Also set `Jwt__Key` to a random key of at least 32 bytes.
-`.env` is gitignored and must never be committed.
+`.env` is gitignored and must never be committed. See `.env.example` for the full list, including
+the settings used when the API runs outside Docker.
 
-Build the images and start the stack:
+### Stopping it
 
 ```bash
-make install
-make up
+docker compose down        # stop, keep the database
+docker compose down -v     # stop, delete the database
 ```
 
-The API listens on `http://localhost:8080`. It serves `/health`, the sign-in, company and user
-endpoints, the truck-document endpoints, the trip and driver endpoints, the versioned mobile
-trip surface, the letter-template endpoints, the letter-rule endpoints, the letter-dispatch
-endpoints, the letter log, and the Swagger UI. The full endpoint list is the committed OpenAPI
-document at `docs/api/openapi.yaml`, which is generated from the running application and
-checked against the code by a test that fails the build when the two drift apart.
+### Running the tests
 
-To stop, use `make down` (keeps the database) or `make reset` (deletes it too).
+```bash
+docker compose run --rm test
+```
+
+That runs both test projects — `src/tests/FleetManagement.Tests` for the business rules away from
+the database and the network, and `src/tests/FleetManagement.Api.Tests` for each endpoint with good
+input and bad input, checking the status code and the body — and writes a coverage report into
+`coverage/`.
+
+`make test` is the same thing for a host that has `make` installed. `make install`, `make up`,
+`make down`, `make reset`, `make test-unit`, `make test-api`, `make coverage` and `make lint` all
+exist; where `make` is not installed, the equivalent Docker command is in the `Makefile`.
+
+The linter is the compiler with warnings as errors:
+
+```bash
+make lint
+```
+
+### The endpoints it serves
+
+The API serves `/health`, the sign-in, company and user endpoints, the truck-document endpoints,
+the trip and driver endpoints, the versioned mobile trip surface, the letter-template endpoints,
+the letter-rule endpoints, the letter-dispatch endpoints, the letter log, and the Swagger UI. The
+full endpoint list is the committed OpenAPI document at `docs/api/openapi.yaml`, which is generated
+from the running application and checked against the code by a test that fails the build when the
+two drift apart.
 
 ## Usage
 
@@ -459,36 +498,6 @@ again" would be told that when the database was down.
 
 **A `500` carries no stack trace and no internal detail.** The body says the request failed,
 and the detail stays in the server log.
-
-## Test
-
-The whole suite runs in a container, so it behaves identically on a fresh clone:
-
-```bash
-make test
-```
-
-That runs both test projects — `src/tests/FleetManagement.Tests` for the business rules away from
-the database and the network, and `src/tests/FleetManagement.Api.Tests` for each endpoint with good
-input and bad input, checking the status code and the body — and writes a coverage report into
-`coverage/`.
-
-Individual suites:
-
-```bash
-make test-unit
-make test-api
-make coverage
-```
-
-The linter is the compiler with warnings as errors:
-
-```bash
-make lint
-```
-
-`make` is the only host tool the commands above need beyond Docker. Where `make` is not
-installed, the equivalent is `docker compose run --rm test`.
 
 ## Where things are
 

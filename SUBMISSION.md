@@ -51,6 +51,21 @@ Back-end stacks must commit an OpenAPI document, for example docs/api/openapi.ya
 
 The repo is public at https://github.com/TareqHaider93/FleetManagement and `main` is pushed.
 
+**The trainer runs it with one command.** Docker is the only prerequisite — no .NET SDK, no
+setup file, no secret on the command line:
+
+```bash
+git clone https://github.com/TareqHaider93/FleetManagement.git
+cd FleetManagement
+docker compose up -d --wait
+```
+
+It returns only once the API answers `/health`, so the service is ready to be called when it
+returns. The API is on `http://localhost:8080` and Swagger is at `http://localhost:8080/swagger`.
+Four environment variables are optional — the published ports, the local database password and
+the token signing key — and each has a development-only default; they are named in `README.md`
+and `.env.example`.
+
 `make test` was verified green in Docker on a clean volume with no `.env` present, and every
 tracked file was swept for secrets — only variable references and labelled placeholders remain.
 

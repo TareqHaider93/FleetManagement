@@ -16,8 +16,8 @@ install: ## Install dependencies (restore NuGet packages)
 build: ## Build the API image
 	$(COMPOSE) build api
 
-up: ## Start the API and the database
-	$(COMPOSE) up -d
+up: ## Start the API and the database, and wait until the API answers
+	$(COMPOSE) up -d --wait
 	@echo "API on http://localhost:8080 - Swagger on http://localhost:8080/swagger"
 
 down: ## Stop the containers, keeping the database volume

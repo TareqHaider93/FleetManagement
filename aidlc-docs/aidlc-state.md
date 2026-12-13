@@ -66,6 +66,8 @@ human review gate on the inception.
 | 2026-12-13 | An undeclared query parameter is refused and named, not ignored — a caller must be able to tell a garbage filter from a filter that matched nothing | `src/api/FleetManagement/Common/PageQuery.cs`; `memory-bank/bolts/008-api-contract/ddd-03-test-report.md` |
 | 2026-12-13 | The seed writes explicit identifiers into the eight tables it fixes an identifier for, and leaves `TruckDocuments` and `LetterDeliveryAttempts` to the database; the `IDENTITY_INSERT` switch is set on the same connection as the save and is always turned off again | `src/api/FleetManagement/Data/Seed/IdentityInsert.cs`; `src/api/FleetManagement/Data/Seed/Seeder.cs`; `src/tests/FleetManagement.Api.Tests/Data/SeedIdentityInsertTests.cs` |
 | 2026-12-13 | The containerised test stage carries the committed OpenAPI document, because the drift test compares it against the document the running application generates | `Dockerfile`; `.dockerignore` |
+| 2026-12-13 | The stack starts with `docker compose up -d --wait` and no setup file; the published ports and the two secrets are environment variables with development-only defaults, all four optional | `docker-compose.yml`; `README.md`; `.env.example` |
+| 2026-12-13 | The API health check is written in bash's `/dev/tcp`, not with `curl` or `wget`, because the .NET 10 runtime image has neither — and it runs through `bash -c`, because `CMD-SHELL` is dash and dash has no `/dev/tcp` | `docker-compose.yml` |
 
 ## Open decisions
 
@@ -95,6 +97,13 @@ retried trip creation replays as a 200, and a dry run renders the real Bangla le
 nothing. `docker compose run --rm test` is green in the container. Two defects came out of that
 run and are fixed — the seed's identity insert, and the container's stale images and missing
 OpenAPI document.
+
+**The trainer's path is one command.** `docker compose up -d --wait` on a fresh clone, with no
+`.env` and no `make`, brings the whole stack up and returns only once the API answers `/health`.
+The published ports are environment variables, because a hard-published `1433` fails on any
+machine that already has SQL Server; the two secrets have development-only defaults; all four
+are optional and documented in `README.md` and `.env.example`. Verified from a genuinely fresh
+clone, and the port and secret overrides were each exercised.
 
 **The repository is public and pushed.** `TareqHaider93/FleetManagement` is public and `main` is
 pushed, so the "repo is public" box in `SUBMISSION.md` is ticked. The submission checklist is
